@@ -37,7 +37,14 @@ export class SettingsDrawer {
         const nameEl = this.container?.querySelector('#st_bgloader_active_name');
         if (nameEl) {
             const raw = name || '默认';
-            nameEl.textContent = raw.replace(/[\(\（][^\)\）]*[\)\）]/g, '').trim() || '默认';
+            let stripped = '';
+            let depth = 0;
+            for (const ch of raw) {
+                if (ch === '(' || ch === '（') depth++;
+                else if ((ch === ')' || ch === '）') && depth > 0) depth--;
+                else if (depth === 0) stripped += ch;
+            }
+            nameEl.textContent = stripped.trim() || '默认';
         }
     }
 
