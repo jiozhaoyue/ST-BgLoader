@@ -37,18 +37,18 @@ const G = {
   cyber_motes: "微粒",
   scanlines: "扫描线"
 };
-function ue(n) {
+function ge(n) {
   return typeof n == "object" && n !== null && !Array.isArray(n);
 }
 function j(n) {
   const e = { ...ae };
-  if (!ue(n)) return e;
+  if (!ge(n)) return e;
   const t = n, i = ae, s = e;
   for (const a of Object.keys(i)) {
     const r = t[a];
     if (r === void 0) continue;
     const o = i[a];
-    s[a] = ue(o) && ue(r) ? { ...o, ...r } : r;
+    s[a] = ge(o) && ge(r) ? { ...o, ...r } : r;
   }
   return e;
 }
@@ -338,7 +338,7 @@ function R(n) {
   return `backgrounds/${encodeURIComponent(n)}`;
 }
 const gt = /* @__PURE__ */ new Set(["favicon.ico"]);
-function ge(n) {
+function pe(n) {
   return !!n && gt.has(n.toLowerCase());
 }
 function U() {
@@ -364,7 +364,7 @@ function B(n, e) {
   const t = e?.signal ?? AbortSignal.timeout(yt);
   return fetch(n, { ...e, signal: t });
 }
-class we {
+class Se {
   manifest = { version: X, items: [] };
   // Serializes manifest writes: manifest mutations are synchronous on this single
   // instance, so queueing uploads guarantees the last write carries the newest state
@@ -390,7 +390,7 @@ class we {
   }
   async listCatalog() {
     const e = this.catalogCache;
-    if (e && Date.now() - e.at < we.CATALOG_TTL_MS)
+    if (e && Date.now() - e.at < Se.CATALOG_TTL_MS)
       return [...e.items];
     const t = await this.fetchCatalog();
     return this.catalogCache = { items: t, at: Date.now() }, [...t];
@@ -410,7 +410,7 @@ class we {
       if (t.ok) {
         const i = await t.json();
         for (const s of i.images ?? []) {
-          if (ge(s.filename)) continue;
+          if (pe(s.filename)) continue;
           const a = P(s.filename);
           e.set(s.filename, {
             id: "native_" + s.filename,
@@ -420,7 +420,7 @@ class we {
             url: R(s.filename),
             cacheKey: R(s.filename),
             size: 0,
-            mimeType: be(s.filename, a),
+            mimeType: ve(s.filename, a),
             addedTimestamp: 0,
             lastUsedTimestamp: 0,
             hasAudio: !1
@@ -432,7 +432,7 @@ class we {
     }
     for (const t of this.manifest.items)
       if (t.filename) {
-        if (ge(t.filename)) continue;
+        if (pe(t.filename)) continue;
         e.set(t.filename, this.manifestToItem(t));
       } else t.remoteUrl && e.set(t.id, {
         id: t.id,
@@ -451,10 +451,10 @@ class we {
   }
   async getCatalogItem(e) {
     const t = this.manifest.items.find((s) => s.id === e);
-    return t ? ge(t.filename) ? null : this.manifestToItem(t) : (await this.listCatalog()).find((s) => s.id === e) ?? null;
+    return t ? pe(t.filename) ? null : this.manifestToItem(t) : (await this.listCatalog()).find((s) => s.id === e) ?? null;
   }
   async putMedia(e) {
-    const t = "bg_" + Date.now() + "_" + Math.random().toString(36).substring(2, 9), i = e.blob.type || be(e.name, e.type);
+    const t = "bg_" + Date.now() + "_" + Math.random().toString(36).substring(2, 9), i = e.blob.type || ve(e.name, e.type);
     if (e.source === "url" && e.blob.size === 0 && e.remoteUrl) {
       const r = {
         id: t,
@@ -597,7 +597,7 @@ class we {
     };
   }
 }
-function be(n, e) {
+function ve(n, e) {
   switch (n.split(".").pop()?.toLowerCase()) {
     case "mp4":
       return "video/mp4";
@@ -781,8 +781,8 @@ function St(n) {
     return null;
   }
 }
-const pe = "st-bg-cache-v1", Et = "st_bg_cache_index", I = "entries";
-class Mt {
+const fe = "st-bg-cache-v1", Et = "st_bg_cache_index", I = "entries";
+class Tt {
   origin;
   remoteImporter = null;
   l1 = null;
@@ -798,10 +798,10 @@ class Mt {
   // that makes a decision from it (cleanLRU) re-reads it first.
   indexMirror = null;
   constructor() {
-    this.origin = new we();
+    this.origin = new Se();
   }
   async init(e) {
-    "caches" in window && (this.l1 = await caches.open(pe)), await this.openIndex(), e && (await e.detectAndInit()).available && e.getClient() && (this.remoteImporter = new wt(e)), await this.origin.init(), console.log("[ST-BgLoader] Media library source of truth: server backgrounds/ directory (browser keeps cache only).");
+    "caches" in window && (this.l1 = await caches.open(fe)), await this.openIndex(), e && (await e.detectAndInit()).available && e.getClient() && (this.remoteImporter = new wt(e)), await this.origin.init(), console.log("[ST-BgLoader] Media library source of truth: server backgrounds/ directory (browser keeps cache only).");
   }
   async listMedia() {
     return this.origin.listCatalog();
@@ -868,7 +868,7 @@ class Mt {
   async clearAll() {
     for (const e of this.objectUrls.values())
       URL.revokeObjectURL(e.url);
-    this.objectUrls.clear(), "caches" in window && (await caches.delete(pe), this.l1 = await caches.open(pe)), await this.indexClear();
+    this.objectUrls.clear(), "caches" in window && (await caches.delete(fe), this.l1 = await caches.open(fe)), await this.indexClear();
   }
   async preloadUrl(e, t) {
     const i = await this.origin.findByUrl(e);
@@ -881,7 +881,7 @@ class Mt {
     return P(e);
   }
   getMimeType(e, t) {
-    return be(e, t);
+    return ve(e, t);
   }
   // ---------- browser cache (L1) internals ----------
   async fetchForStorage(e) {
@@ -972,7 +972,7 @@ class Mt {
     }), this.indexMirror = /* @__PURE__ */ new Map();
   }
 }
-const Tt = 1e4;
+const Mt = 1e4;
 class kt {
   audioElement = null;
   attachedVideo = null;
@@ -1250,7 +1250,7 @@ class kt {
             console.warn("[ST-BgLoader AudioEngine] Autoplay was prevented by browser policy:", s);
           }),
           new Promise((s) => {
-            i = window.setTimeout(s, Tt);
+            i = window.setTimeout(s, Mt);
           })
         ]).finally(() => {
           window.clearTimeout(i), this.armAutoAdvance();
@@ -1586,7 +1586,7 @@ const Lt = {
 function S(n) {
   return String(n).replace(/[&<>"']/g, (e) => Lt[e]);
 }
-var E, tt, O, ve, re, it, ee, st, Se, _e, ce = Symbol.for("pv"), oe = {}, le = [], Pt = /^m(i|n|o|s|text|space)$/, Ee = Array.isArray, Me = le.slice, q = Object.assign;
+var E, tt, O, _e, re, it, ee, st, Ee, we, ce = Symbol.for("pv"), oe = {}, le = [], Pt = /^m(i|n|o|s|text|space)$/, Te = Array.isArray, Me = le.slice, q = Object.assign;
 function N(n) {
   n && n.parentNode && n.remove();
 }
@@ -1612,7 +1612,7 @@ function $(n, e) {
 }
 function Rt(n) {
   var e, t = n.__v, i = t.__e, s = [], a = [], r = n.__P;
-  r && ((e = q({ constructor: ce }, t)).__v = t.__v + 1, E.vnode && E.vnode(e), Te(r, e, t, n.__n, r.namespaceURI, 32 & t.__u ? [i] : null, s, i || $(t), 32 & t.__u, a), e.__v = t.__v, e.__.__k[e.__i] = e, ct(s, e, a), t.__ = t.__e = null, e.__e != i && at(e));
+  r && ((e = q({ constructor: ce }, t)).__v = t.__v + 1, E.vnode && E.vnode(e), ke(r, e, t, n.__n, r.namespaceURI, 32 & t.__u ? [i] : null, s, i || $(t), 32 & t.__u, a), e.__v = t.__v, e.__.__k[e.__i] = e, ct(s, e, a), t.__ = t.__e = null, e.__e != i && at(e));
 }
 function at(n) {
   if ((n = n.__) && n.__c && !n.props.__P) return n.__e = null, n.__k.some(function(e) {
@@ -1620,23 +1620,23 @@ function at(n) {
   }), at(n);
 }
 function De(n) {
-  (8 & n.__g || (n.__g |= 8, O.push(n), re++)) && ve == E.debounceRendering || ((ve = E.debounceRendering) || queueMicrotask)(nt);
+  (8 & n.__g || (n.__g |= 8, O.push(n), re++)) && _e == E.debounceRendering || ((_e = E.debounceRendering) || queueMicrotask)(nt);
 }
 function nt() {
   try {
     for (var n, e = 1; O.length; ) O.length > e && O.sort(it), n = O.shift(), e = O.length, 8 & n.__g && Rt(n);
   } finally {
-    (re = O.length) && (ve || queueMicrotask)(nt);
+    (re = O.length) && (_e || queueMicrotask)(nt);
   }
 }
 function rt(n, e, t, i, s, a, r, o, c, h, l) {
   var u, g, d, p, m, b, _ = i.__k || le, v = e.length;
-  for (c = Ot(t, e, _, c, v), u = 0; u < v; u++) (d = t.__k[u]) != null && (g = ~d.__i && _[d.__i] || oe, d.__i = u, b = Te(n, d, g, s, a, r, o, c, h, l), p = d.__e, (g.ref != d.ref || 8 & g.__u) && (g.ref && ke(g.ref, null, d, g), d.ref && l.push(d.ref, d.__c || p, d)), m = m || p, 4 & d.__u ? (c = ot(d, c, n, !g.__v), g.__e && (g.__e = null)) : typeof d.type == "function" && b !== void 0 ? c = b : p && (c = p.nextSibling), d.__u &= -21);
+  for (c = Ot(t, e, _, c, v), u = 0; u < v; u++) (d = t.__k[u]) != null && (g = ~d.__i && _[d.__i] || oe, d.__i = u, b = ke(n, d, g, s, a, r, o, c, h, l), p = d.__e, (g.ref != d.ref || 8 & g.__u) && (g.ref && Ae(g.ref, null, d, g), d.ref && l.push(d.ref, d.__c || p, d)), m = m || p, 4 & d.__u ? (c = ot(d, c, n, !g.__v), g.__e && (g.__e = null)) : typeof d.type == "function" && b !== void 0 ? c = b : p && (c = p.nextSibling), d.__u &= -21);
   return t.__e = m, c;
 }
 function Ot(n, e, t, i, s) {
   var a, r, o, c, h, l, u, g, d, p = t.length, m = p, b = 0, _ = 0, v = n.__k = Array(s);
-  for (a = 0; a < s; a++) (r = e[a]) != null && typeof r != "boolean" && typeof r != "function" ? (typeof r != "object" || r.constructor === String ? r = v[a] = W(null, r) : Ee(r) ? r = v[a] = W(de, { children: r }) : r.constructor === ce && r.__b ? r = v[a] = W(r.type, r.props, r.key, r.ref, r.__v) : v[a] = r, c = a + b, r.__ = n, r.__b = n.__b + 1, o = null, ~(h = r.__i = $t(r, t, c, m)) && (m--, (o = t[h]) && (o.__u |= 2)), o && o.__v ? (r.__u |= 16, h == c - 1 ? b-- : h == c + 1 ? b++ : h != c && (h > c ? b-- : b++, _ = 1)) : (~h || (s > p ? b-- : s < p && b++), typeof r.type != "function" && (r.__u |= 4))) : v[a] = null;
+  for (a = 0; a < s; a++) (r = e[a]) != null && typeof r != "boolean" && typeof r != "function" ? (typeof r != "object" || r.constructor === String ? r = v[a] = W(null, r) : Te(r) ? r = v[a] = W(de, { children: r }) : r.constructor === ce && r.__b ? r = v[a] = W(r.type, r.props, r.key, r.ref, r.__v) : v[a] = r, c = a + b, r.__ = n, r.__b = n.__b + 1, o = null, ~(h = r.__i = $t(r, t, c, m)) && (m--, (o = t[h]) && (o.__u |= 2)), o && o.__v ? (r.__u |= 16, h == c - 1 ? b-- : h == c + 1 ? b++ : h != c && (h > c ? b-- : b++, _ = 1)) : (~h || (s > p ? b-- : s < p && b++), typeof r.type != "function" && (r.__u |= 4))) : v[a] = null;
   if (_) {
     for (l = [], u = [], a = 0; a < s; a++) if ((r = v[a]) && 16 & r.__u) {
       for (b = 0, g = l.length; b < g; ) l[d = b + g >> 1] < r.__i ? b = d + 1 : g = d;
@@ -1644,7 +1644,7 @@ function Ot(n, e, t, i, s) {
     }
     for (b = l.length; a--; ) u[a] && (u[a] == b ? b-- : v[a].__u |= 4);
   }
-  if (m) for (a = 0; a < p; a++) !(o = t[a]) || 2 & o.__u || (o.__e == i && (i = $(o)), Ae(o, o));
+  if (m) for (a = 0; a < p; a++) !(o = t[a]) || 2 & o.__u || (o.__e == i && (i = $(o)), xe(o, o));
   return i;
 }
 function ot(n, e, t, i) {
@@ -1677,7 +1677,7 @@ function Y(n, e, t, i, s) {
     if (typeof i == "string" && (n.style.cssText = i = ""), i) for (e in i) t && e in t || Fe(n.style, e);
     if (t) for (e in t) i && t[e] == i[e] || Fe(n.style, e, t[e]);
   }
-  else if (e[0] == "o" && e[1] == "n") typeof t != "function" && (t = null), typeof i != "function" && (i = null), (n.__e || (n.__e = {}))[e] = t, t && i || (r = _e[e] || (_e[e] = Dt(e)), (n.__a || (n.__a = {}))[e] = Se, a = e != (e = e.replace(st, "$1")), (e = e.slice(2))[0] < "a" && (e = e.toLowerCase()), t ? n.addEventListener(e, r, a) : n.removeEventListener(e, r, a));
+  else if (e[0] == "o" && e[1] == "n") typeof t != "function" && (t = null), typeof i != "function" && (i = null), (n.__e || (n.__e = {}))[e] = t, t && i || (r = we[e] || (we[e] = Dt(e)), (n.__a || (n.__a = {}))[e] = Ee, a = e != (e = e.replace(st, "$1")), (e = e.slice(2))[0] < "a" && (e = e.toLowerCase()), t ? n.addEventListener(e, r, a) : n.removeEventListener(e, r, a));
   else {
     if (s == "http://www.w3.org/2000/svg") e = e.replace(/xlink(H|:h)/, "h").replace(/sName$/, "s");
     else if (e != "width" && e != "height" && e != "href" && e != "list" && e != "form" && e != "tabIndex" && e != "download" && e != "rowSpan" && e != "colSpan" && e != "role" && e != "popover" && e in n) try {
@@ -1692,37 +1692,37 @@ function Dt(n) {
   return function(e) {
     var t = this.__e;
     if (t) {
-      if (t = t[n], e[ee] == null) e[ee] = Se++;
+      if (t = t[n], e[ee] == null) e[ee] = Ee++;
       else if (e[ee] < this.__a[n]) return;
       return t(E.event ? E.event(e) : e);
     }
   };
 }
-function Te(n, e, t, i, s, a, r, o, c, h) {
-  var l, u, g, d, p, m, b, _, v, T, M, K, he, y, k, D, A, C, L = e.type;
+function ke(n, e, t, i, s, a, r, o, c, h) {
+  var l, u, g, d, p, m, b, _, v, M, T, K, ue, y, k, D, A, C, L = e.type;
   if (e.constructor !== ce) return null;
   128 & t.__u && (c = 32 & t.__u, l = t.__c.__z) && (e.__u |= c, u = a = [], l.nodeType == 8 ? o = ie(l, a) : a.push(l), o = a[0] || o), (l = E.__b) && l(e);
   e: if (typeof L == "function") {
     g = r.length;
     try {
-      if (_ = e.props, v = (l = L.prototype) && l.render, T = (l = L.contextType) && i[l.__c], M = l ? T ? T.props.value : l.__ : i, (d = t.__c) ? (e.__c = d, 2 & d.__g && (d.__g |= 1)) : (v ? e.__c = d = new L(_, M) : (e.__c = d = new te(_, M), d.constructor = L, d.render = Nt), T && T.sub(d), d.state || (d.state = {}), d.__n = i, d.__g |= 8, d.__h = [], d.__k = []), v && (d.__s || (d.__s = d.state), L.getDerivedStateFromProps && (d.__s == d.state && (d.__s = q({}, d.__s)), q(d.__s, L.getDerivedStateFromProps(_, d.__s)))), p = d.props, m = d.state, d.__v = e, t.__c) {
-        if (_ !== p && v && !L.getDerivedStateFromProps && d.componentWillReceiveProps && d.componentWillReceiveProps(_, M), e.__v == t.__v && !(8 & d.__g) || !(4 & d.__g) && d.shouldComponentUpdate && d.shouldComponentUpdate(_, d.__s, M) === !1) {
+      if (_ = e.props, v = (l = L.prototype) && l.render, M = (l = L.contextType) && i[l.__c], T = l ? M ? M.props.value : l.__ : i, (d = t.__c) ? (e.__c = d, 2 & d.__g && (d.__g |= 1)) : (v ? e.__c = d = new L(_, T) : (e.__c = d = new te(_, T), d.constructor = L, d.render = Nt), M && M.sub(d), d.state || (d.state = {}), d.__n = i, d.__g |= 8, d.__h = [], d.__k = []), v && (d.__s || (d.__s = d.state), L.getDerivedStateFromProps && (d.__s == d.state && (d.__s = q({}, d.__s)), q(d.__s, L.getDerivedStateFromProps(_, d.__s)))), p = d.props, m = d.state, d.__v = e, t.__c) {
+        if (_ !== p && v && !L.getDerivedStateFromProps && d.componentWillReceiveProps && d.componentWillReceiveProps(_, T), e.__v == t.__v && !(8 & d.__g) || !(4 & d.__g) && d.shouldComponentUpdate && d.shouldComponentUpdate(_, d.__s, T) === !1) {
           e.__v != t.__v && (d.props = _, d.state = d.__s, d.__g &= -9), e.__e = t.__e, e.__k = t.__k, e.__k.some(function(x) {
             x && (x.__ = e);
           }), le.push.apply(d.__h, d.__k), d.__k = [], d.__h.length && r.push(d), o = $(t);
           break e;
         }
-        d.componentWillUpdate && d.componentWillUpdate(_, d.__s, M), v && d.componentDidUpdate && d.__h.push(function() {
+        d.componentWillUpdate && d.componentWillUpdate(_, d.__s, T), v && d.componentDidUpdate && d.__h.push(function() {
           d.componentDidUpdate(p, m, b);
         });
       } else v && !L.getDerivedStateFromProps && d.componentWillMount && d.componentWillMount(), v && d.componentDidMount && d.__h.push(d.componentDidMount);
-      d.context = M, d.props = _, d.__P = n, d.__g &= -5, K = E.__r, he = v ? 25 : 0;
+      d.context = T, d.props = _, d.__P = n, d.__g &= -5, K = E.__r, ue = v ? 25 : 0;
       do
         d.__g &= -9, K && K(e), l = d.render(d.props, d.state = d.__s, d.context);
-      while (8 & d.__g && ++he < 25);
+      while (8 & d.__g && ++ue < 25);
       v && (le.push.apply(d.__h, d.__k), d.__k = []), d.state = d.__s, d.getChildContext && (i = q({}, i, d.getChildContext())), v && t.__c && d.getSnapshotBeforeUpdate && (b = d.getSnapshotBeforeUpdate(p, m)), y = l && l.type === de && l.key == null ? l.props.children : l, _.__P && (l = o, s = (n = _.__P).namespaceURI, c = a = null, t.props && t.props.__P != n && (t.__k.some(function(x) {
-        x && Ae(x, x);
-      }), t.__k = null), o = t.__k ? $(t, 0) : null), o = rt(n, Ee(y) ? y : [y], e, t, i, s, a, r, o, c, h), _.__P && (e.__e = null, o = l), e.__u &= -161, u && u.some(N), d.__h.length && r.push(d), 1 & d.__g && (d.__g &= -4);
+        x && xe(x, x);
+      }), t.__k = null), o = t.__k ? $(t, 0) : null), o = rt(n, Te(y) ? y : [y], e, t, i, s, a, r, o, c, h), _.__P && (e.__e = null, o = l), e.__u &= -161, u && u.some(N), d.__h.length && r.push(d), 1 & d.__g && (d.__g &= -4);
     } catch (x) {
       if (r.length = g, e.__v = null, c || a) if (x && x.then) {
         if (e.__u |= 128 | c, a) {
@@ -1759,7 +1759,7 @@ function lt(n) {
   n && (n.__c && (n.__c.__g |= 4), n.__k && n.__k.some(lt));
 }
 function ct(n, e, t) {
-  for (var i = 0; i < t.length; ) ke(t[i++], t[i++], t[i++]);
+  for (var i = 0; i < t.length; ) Ae(t[i++], t[i++], t[i++]);
   E.__c && E.__c(e, n), n.some(function(s) {
     try {
       n = s.__h, s.__h = [], n.some(function(a) {
@@ -1771,35 +1771,35 @@ function ct(n, e, t) {
   });
 }
 function Ft(n, e, t, i, s, a, r, o, c, h) {
-  var l, u, g, d, p, m, b, _, v = t.props || oe, T = e.props, M = e.type;
-  if (M == "svg" ? s = "http://www.w3.org/2000/svg" : M == "math" ? s = "http://www.w3.org/1998/Math/MathML" : s || (s = "http://www.w3.org/1999/xhtml"), a) {
-    for (l = 0; l < a.length; l++) if ((p = a[l]) && (M ? p.localName == M : p.nodeType == 3)) {
+  var l, u, g, d, p, m, b, _, v = t.props || oe, M = e.props, T = e.type;
+  if (T == "svg" ? s = "http://www.w3.org/2000/svg" : T == "math" ? s = "http://www.w3.org/1998/Math/MathML" : s || (s = "http://www.w3.org/1999/xhtml"), a) {
+    for (l = 0; l < a.length; l++) if ((p = a[l]) && (T ? p.localName == T : p.nodeType == 3)) {
       n = p, a[l] = null;
       break;
     }
   }
   if (!n) {
-    if (_ = h.ownerDocument || document, !M) return _.createTextNode(T);
-    n = _.createElementNS(s, M, T.is ? T : h), o && (E.__m && E.__m(e, a), o = !1), a = null;
+    if (_ = h.ownerDocument || document, !T) return _.createTextNode(M);
+    n = _.createElementNS(s, T, M.is ? M : h), o && (E.__m && E.__m(e, a), o = !1), a = null;
   }
-  if (M) {
-    if (h = M == "template" && n.content || n, a = M == "textarea" && T.defaultValue != null ? null : a && Me.call(h.childNodes), !o && a) for (v = {}, l = 0; l < n.attributes.length; l++) v[(p = n.attributes[l]).name] = p.value;
-    for (l in v) p = v[l], l == "dangerouslySetInnerHTML" ? g = p : l == "children" || l in T || l == "value" && "defaultValue" in T || l == "checked" && "defaultChecked" in T || Y(n, l, null, p, s);
-    for (l in T) p = T[l], l == "children" ? d = p : l == "dangerouslySetInnerHTML" ? u = p : l == "value" ? m = p : l == "checked" ? b = p : o && typeof p != "function" || v[l] === p || Y(n, l, p, v[l], s);
-    u ? (o || g && (u.__html == g.__html || u.__html == n.innerHTML) || (n.innerHTML = u.__html), e.__k = []) : (g && (n.textContent = ""), (M == "foreignObject" || s == "http://www.w3.org/1998/Math/MathML" && Pt.test(M)) && (s = "http://www.w3.org/1999/xhtml"), rt(h, Ee(d) ? d : [d], e, t, i, s, a, r, a ? a[0] : t.__k && $(t, 0), o, c), a && a.some(N)), o && M != "textarea" || (l = "value", M == "progress" && m == null ? n.removeAttribute(l) : m == null || m === n[l] && (M != "progress" || m) || Y(n, l, m, v[l], s), l = "checked", b != null && b != n[l] && Y(n, l, b, v[l], s));
-  } else v === T || o && n.data == T || (n.data = T);
+  if (T) {
+    if (h = T == "template" && n.content || n, a = T == "textarea" && M.defaultValue != null ? null : a && Me.call(h.childNodes), !o && a) for (v = {}, l = 0; l < n.attributes.length; l++) v[(p = n.attributes[l]).name] = p.value;
+    for (l in v) p = v[l], l == "dangerouslySetInnerHTML" ? g = p : l == "children" || l in M || l == "value" && "defaultValue" in M || l == "checked" && "defaultChecked" in M || Y(n, l, null, p, s);
+    for (l in M) p = M[l], l == "children" ? d = p : l == "dangerouslySetInnerHTML" ? u = p : l == "value" ? m = p : l == "checked" ? b = p : o && typeof p != "function" || v[l] === p || Y(n, l, p, v[l], s);
+    u ? (o || g && (u.__html == g.__html || u.__html == n.innerHTML) || (n.innerHTML = u.__html), e.__k = []) : (g && (n.textContent = ""), (T == "foreignObject" || s == "http://www.w3.org/1998/Math/MathML" && Pt.test(T)) && (s = "http://www.w3.org/1999/xhtml"), rt(h, Te(d) ? d : [d], e, t, i, s, a, r, a ? a[0] : t.__k && $(t, 0), o, c), a && a.some(N)), o && T != "textarea" || (l = "value", T == "progress" && m == null ? n.removeAttribute(l) : m == null || m === n[l] && (T != "progress" || m) || Y(n, l, m, v[l], s), l = "checked", b != null && b != n[l] && Y(n, l, b, v[l], s));
+  } else v === M || o && n.data == M || (n.data = M);
   return n;
 }
-function ke(n, e, t, i) {
+function Ae(n, e, t, i) {
   try {
     typeof n == "function" ? e ? e.__x = n(e) || 1 : i && (i = i.__c || i.__e) && (e = i.__x) && (i.__x = null, typeof e == "function" ? e() : n(null)) : n.current = e;
   } catch (s) {
     E.__e(s, t);
   }
 }
-function Ae(n, e, t) {
+function xe(n, e, t) {
   var i, s, a, r;
-  if (E.unmount && E.unmount(n), !(i = n.ref) || i.current && i.current != n.__e || ke(i, null, e, n), i = n.__c) {
+  if (E.unmount && E.unmount(n), !(i = n.ref) || i.current && i.current != n.__e || Ae(i, null, e, n), i = n.__c) {
     if (i.componentWillUnmount) try {
       i.componentWillUnmount();
     } catch (o) {
@@ -1807,7 +1807,7 @@ function Ae(n, e, t) {
     }
     i.__P = i.__n = null;
   }
-  if (i = n.__k) for (r = 0; r < i.length; r++) i[r] && Ae(i[r], e, typeof n.type != "function" || t && !n.props.__P);
+  if (i = n.__k) for (r = 0; r < i.length; r++) i[r] && xe(i[r], e, typeof n.type != "function" || t && !n.props.__P);
   !t && (i = n.__c) && (i = i.__z) && (s = ie(i, a = [])) && (i == n.__e && a.some(N), N(s), N(i)), t || N(n.__e), n.__e = n.__c = n.__ = null;
 }
 function Nt(n, e, t) {
@@ -1815,7 +1815,7 @@ function Nt(n, e, t) {
 }
 function Ne(n, e) {
   var t, i, s, a;
-  E.__ && E.__(n, e), e.nodeType == 9 && (e = e.documentElement), i = (t = n && 32 & n.__u) ? null : e.__k, e.__k = W(de, { children: [n] }), s = [], a = [], Te(e, e.__k, i || oe, oe, e.namespaceURI, i ? null : e.firstChild ? Me.call(e.childNodes) : null, s, i ? i.__e : e.firstChild, t, a), ct(s, e.__k, a), e.__k.props.children = null;
+  E.__ && E.__(n, e), e.nodeType == 9 && (e = e.documentElement), i = (t = n && 32 & n.__u) ? null : e.__k, e.__k = W(de, { children: [n] }), s = [], a = [], ke(e, e.__k, i || oe, oe, e.namespaceURI, i ? null : e.firstChild ? Me.call(e.childNodes) : null, s, i ? i.__e : e.firstChild, t, a), ct(s, e.__k, a), e.__k.props.children = null;
 }
 E = { __e: function(n, e, t, i) {
   for (var s, a, r; e = e.__; ) if ((s = e.__c) && !(1 & s.__g)) {
@@ -1834,7 +1834,7 @@ E = { __e: function(n, e, t, i) {
   this.__v && (this.__g |= 4, n && this.__h.push(n), De(this));
 }, te.prototype.render = de, O = [], re = 0, it = function(n, e) {
   return n.__v.__b - e.__v.__b;
-}, ee = Symbol(), st = /(PointerCapture)$|Capture$/i, Se = 0, _e = {};
+}, ee = Symbol(), st = /(PointerCapture)$|Capture$/i, Ee = 0, we = {};
 function qt(n) {
   const e = document.createElement("div");
   Ne(n, e);
@@ -2062,7 +2062,10 @@ class Vt {
     const t = this.container?.querySelector("#st_bgloader_active_name");
     if (t) {
       const i = e || "默认";
-      t.textContent = i.replace(/[\(\（][^\)\）]*[\)\）]/g, "").trim() || "默认";
+      let s = "", a = 0;
+      for (const r of i)
+        r === "(" || r === "（" ? a++ : (r === ")" || r === "）") && a > 0 ? a-- : a === 0 && (s += r);
+      t.textContent = s.trim() || "默认";
     }
   }
   syncMasterToggle(e) {
@@ -2160,7 +2163,7 @@ class Vt {
   }
 }
 const zt = "st-bg-native-hidden";
-class xe {
+class Ce {
   panel = null;
   hostDrawer = null;
   settings;
@@ -2703,9 +2706,9 @@ class xe {
     }), e("st_cache_quota", "st_cache_quota_val", " MB", (y) => {
       this.settings.cacheQuotaMB = y, this.save();
     });
-    const T = this.panel.querySelector("#st_cache_autoclean");
-    T?.addEventListener("change", () => {
-      this.settings.lruAutoClean = T.checked, this.save();
+    const M = this.panel.querySelector("#st_cache_autoclean");
+    M?.addEventListener("change", () => {
+      this.settings.lruAutoClean = M.checked, this.save();
     }), this.panel.querySelector("#st_cache_clear_btn")?.addEventListener("click", async () => {
       await this.cacheManager.clearAll(), this.updateCacheStats(), this.refreshMediaGrid();
     }), this.panel.querySelector("#st_backup_export_btn")?.addEventListener("click", () => {
@@ -2946,7 +2949,7 @@ class xe {
     const i = this.thumbInflight.get(e.id);
     if (i) return i;
     const s = this.makeVideoThumb(e).then((a) => {
-      if (a && (this.thumbCache.delete(e.id), this.thumbCache.set(e.id, a), this.thumbCache.size > xe.THUMB_CACHE_CAP)) {
+      if (a && (this.thumbCache.delete(e.id), this.thumbCache.set(e.id, a), this.thumbCache.size > Ce.THUMB_CACHE_CAP)) {
         const r = this.thumbCache.keys().next().value;
         r !== void 0 && this.thumbCache.delete(r);
       }
@@ -3184,7 +3187,7 @@ class xe {
     e.innerHTML = '<span class="st-bgloader-success-text"><i class="fa-solid fa-cloud-check"></i> 云端就绪</span>';
   }
 }
-const J = "data-st-bg-augmented", qe = "data-st-bg-badge", fe = "data-st-bg-current", z = "st-bg-takeover-selected", Ht = "custom_background", Gt = 3e4;
+const J = "data-st-bg-augmented", qe = "data-st-bg-badge", me = "data-st-bg-current", z = "st-bg-takeover-selected", Ht = "custom_background", Gt = 3e4;
 class Wt {
   constructor(e) {
     this.onSelect = e;
@@ -3258,7 +3261,7 @@ class Wt {
     if (this.level = "off", this.stopWaitingForSeams(), !this.active) return;
     this.active = !1, document.removeEventListener("click", this.onDocumentClickCapture, !0), this.gridObserver?.disconnect(), this.gridObserver = null, this.bgHostObserver?.disconnect(), this.bgHostObserver = null;
     const e = this.seams;
-    e && (e.menuContent.querySelectorAll(`[${qe}]`).forEach((t) => t.remove()), e.menuContent.querySelectorAll(`[${fe}]`).forEach((t) => t.remove()), e.menuContent.querySelectorAll(`.${z}`).forEach((t) => t.classList.remove(z)), e.menuContent.querySelectorAll(`[${J}]`).forEach((t) => t.removeAttribute(J)), this.restoreNativeBackgroundImage(e.bgHost)), this.seams = null;
+    e && (e.menuContent.querySelectorAll(`[${qe}]`).forEach((t) => t.remove()), e.menuContent.querySelectorAll(`[${me}]`).forEach((t) => t.remove()), e.menuContent.querySelectorAll(`.${z}`).forEach((t) => t.classList.remove(z)), e.menuContent.querySelectorAll(`[${J}]`).forEach((t) => t.removeAttribute(J)), this.restoreNativeBackgroundImage(e.bgHost)), this.seams = null;
   }
   setLevel(e) {
     if (e === "off") {
@@ -3312,10 +3315,10 @@ class Wt {
     this.activeFileName = e;
     const t = this.seams;
     t && t.menuContent.querySelectorAll(".bg_example").forEach((i) => {
-      const s = !!e && i.getAttribute("bgfile") === e, a = i.classList.contains(z), r = i.querySelector(`[${fe}]`);
+      const s = !!e && i.getAttribute("bgfile") === e, a = i.classList.contains(z), r = i.querySelector(`[${me}]`);
       if (s && !a && i.classList.add(z), !s && a && i.classList.remove(z), s && !r) {
         const o = document.createElement("span");
-        o.className = "st-bg-native-current", o.setAttribute(fe, "true"), i.appendChild(o);
+        o.className = "st-bg-native-current", o.setAttribute(me, "true"), i.appendChild(o);
       }
       !s && r && r.remove();
     });
@@ -3526,7 +3529,7 @@ class jt {
     this.hideTimer !== null && (clearTimeout(this.hideTimer), this.hideTimer = null), this.unsubscribeTrack?.(), this.unsubscribeTrack = null, this.unsubscribePlayState?.(), this.unsubscribePlayState = null, this.container && (this.container.remove(), this.container = null);
   }
 }
-const Ue = 2, Ce = [
+const Ue = 2, Ie = [
   // --- discovery ---
   { method: "getApiVersion", category: "discovery", async: !1 },
   { method: "getCapabilities", category: "discovery", async: !1 },
@@ -3602,18 +3605,18 @@ const Ue = 2, Ce = [
   { method: "getVisualizerData", category: "visualizer", async: !1 },
   // --- state ---
   { method: "getPlaybackState", category: "state", async: !1 }
-], Kt = new Set(Ce.map((n) => n.method)), Xt = Ce.map((n) => n.method);
+], Kt = new Set(Ie.map((n) => n.method)), Xt = Ie.map((n) => n.method);
 function Qt(n) {
   return typeof n == "string" && Kt.has(n);
 }
 function Yt() {
   const n = {};
-  for (const e of Ce)
+  for (const e of Ie)
     (n[e.category] ??= []).push(e.method);
   return n;
 }
 const Ve = ["loop", "single", "shuffle"], ze = "st-bgloader-scenes", He = 1;
-function Ie(n) {
+function Be(n) {
   return typeof n == "object" && n !== null && !Array.isArray(n);
 }
 function Z(n, e) {
@@ -3622,10 +3625,10 @@ function Z(n, e) {
 }
 function H(n, e) {
   const t = n[e];
-  return Ie(t) ? t : void 0;
+  return Be(t) ? t : void 0;
 }
 function Jt(n) {
-  if (!Ie(n)) return null;
+  if (!Be(n)) return null;
   const e = typeof n.id == "string" ? n.id.trim() : "";
   if (!e) return null;
   const t = typeof n.name == "string" && n.name.trim().length > 0 ? n.name.trim() : e, i = { id: e, name: t }, s = Z(n, "mediaId");
@@ -3941,7 +3944,7 @@ class Zt {
    * 跳过并计入 skipped。
    */
   importScenes(e) {
-    if (!Ie(e)) return null;
+    if (!Be(e)) return null;
     const t = e;
     if (t.format !== ze || t.version !== He || !Array.isArray(t.scenes)) return null;
     const i = this.ext.getSceneManager();
@@ -4210,7 +4213,7 @@ class Zt {
       }
   }
 }
-const me = "st-bgloader", Ge = 3e4, ei = 6e4, ti = 512, We = 16;
+const ye = "st-bgloader", Ge = 3e4, ei = 6e4, ti = 512, We = 16;
 class ii {
   api;
   handler = null;
@@ -4228,7 +4231,7 @@ class ii {
   }
   async handleMessage(e) {
     const t = e.data;
-    if (!t || typeof t != "object" || t.source !== me || t.kind !== "request" || typeof t.id != "string" || t.id.length === 0 || this.servedIds.has(t.id)) return;
+    if (!t || typeof t != "object" || t.source !== ye || t.kind !== "request" || typeof t.id != "string" || t.id.length === 0 || this.servedIds.has(t.id)) return;
     if (this.servedIds.add(t.id), this.servedIds.size > ti) {
       const c = this.servedIds.values().next().value;
       c !== void 0 && this.servedIds.delete(c);
@@ -4290,7 +4293,7 @@ class ii {
   }
   respond(e, t, i) {
     try {
-      e.postMessage({ source: me, kind: "response", id: t, ...i }, "*");
+      e.postMessage({ source: ye, kind: "response", id: t, ...i }, "*");
     } catch (s) {
       console.warn("[ST-BgLoader PostMessageBridge] respond failed:", s);
     }
@@ -4305,7 +4308,7 @@ class ii {
         continue;
       }
       try {
-        s.postMessage({ source: me, kind: "event", event: e, args: t }, "*");
+        s.postMessage({ source: ye, kind: "event", event: e, args: t }, "*");
       } catch {
       }
     }
@@ -5361,7 +5364,7 @@ class Si {
     }
   }
 }
-const ye = "st_bgloader_settings", Je = "st_bgloader_settings_rev";
+const be = "st_bgloader_settings", Je = "st_bgloader_settings_rev";
 class Ei {
   isInitialized = !1;
   settings = { ...ae };
@@ -5391,7 +5394,7 @@ class Ei {
   postMessageBridge = null;
   publicApi;
   constructor() {
-    this.cacheManager = new Mt(), this.audioEngine = new kt(), this.mediaMount = new Bt(this.audioEngine, (e) => this.mountOverlays(e)), this.atmosphereFX = new si(), this.audioVisualizer = new ai(), this.parallaxController = new ni(), this.triggerManager = new ri(), this.ambientSoundGenerator = new oi(), this.frostedGlassController = new li(), this.publicApi = new Zt(this);
+    this.cacheManager = new Tt(), this.audioEngine = new kt(), this.mediaMount = new Bt(this.audioEngine, (e) => this.mountOverlays(e)), this.atmosphereFX = new si(), this.audioVisualizer = new ai(), this.parallaxController = new ni(), this.triggerManager = new ri(), this.ambientSoundGenerator = new oi(), this.frostedGlassController = new li(), this.publicApi = new Zt(this);
   }
   getCacheManager() {
     return this.cacheManager;
@@ -5487,7 +5490,7 @@ class Ei {
         s && await this.applyMedia(s);
       } else i.mediaUrl && await this.publicApi.setBackground(i.mediaUrl);
       i.bgmUrl && await this.publicApi.playBGM(i.bgmUrl), i.presetId && this.publicApi.applyPreset(i.presetId), i.filters && this.publicApi.setFilters(i.filters), i.weather && this.publicApi.setWeather(i.weather), i.visualizer && this.publicApi.setVisualizer(i.visualizer), i.parallax && this.publicApi.setParallax(i.parallax.enabled, i.parallax.intensity), i.ambientSound && this.publicApi.setAmbientSound(i.ambientSound), typeof i.frostedChat == "boolean" && this.publicApi.setFrostedChat(i.frostedChat);
-    }), this.topbarDrawer = new xe(this.settings, this.cacheManager, {
+    }), this.topbarDrawer = new Ce(this.settings, this.cacheManager, {
       onSettingsChanged: (i) => {
         this.settings = i, this.saveSettings(), this.applySettingsToSubsystems(), this.enforceQuotaIfChanged();
       },
@@ -5712,7 +5715,7 @@ class Ei {
     e && (this.settingsSync = new ui(e, (t) => {
       this.settings = t;
       try {
-        localStorage.setItem(ye, JSON.stringify(this.settings));
+        localStorage.setItem(be, JSON.stringify(this.settings));
       } catch {
       }
       this.applySettingsToSubsystems(), this.topbarDrawer?.applyRemoteSettings(this.settings), this.settingsDrawer?.applyRemoteSettings(this.settings), this.publicApi.emit("settings-sync", this.settings);
@@ -5757,7 +5760,7 @@ class Ei {
   }
   loadSettings() {
     try {
-      const e = localStorage.getItem(ye);
+      const e = localStorage.getItem(be);
       e && (this.settings = j(JSON.parse(e))), this.settingsRevision = parseInt(localStorage.getItem(Je) || "0", 10) || 0;
     } catch (e) {
       console.error("[ST-BgLoader] Failed to parse saved settings:", e), this.settings = { ...ae }, this.settingsRevision = 0;
@@ -5795,7 +5798,7 @@ class Ei {
   }
   persistLocalSettingsNow() {
     try {
-      localStorage.setItem(ye, JSON.stringify(this.settings)), localStorage.setItem(Je, String(this.settingsRevision));
+      localStorage.setItem(be, JSON.stringify(this.settings)), localStorage.setItem(Je, String(this.settingsRevision));
     } catch (e) {
       console.error("[ST-BgLoader] Failed to save settings:", e);
     }
@@ -5804,10 +5807,24 @@ class Ei {
     this.settingsRevision += 1, this.persistLocalSettings(), this.serverSettings.scheduleSave(this.settings, this.settingsRevision), this.settingsSync?.schedulePush(this.settings);
   }
 }
-const Be = new Ei(), Ze = () => Be.init().catch((n) => console.error("[ST-BgLoader] Initialization failed:", n));
+const he = new Ei(), Ze = () => he.init().catch((n) => console.error("[ST-BgLoader] Initialization failed:", n));
 document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", Ze) : Ze();
-window.STBgLoader = Be;
-window.stBgLoader = Be.getAPI();
+window.STBgLoader = he;
+window.stBgLoader = he.getAPI();
+try {
+  const n = globalThis, e = Object.freeze({
+    version: "1.0.0",
+    provider: "ST-BgLoader",
+    getAPI: () => he.getAPI()
+  }), t = n.__HOST_BRIDGE__?.capabilityBus || n.__TAVERN_CAPABILITIES__;
+  if (t && typeof t.register == "function")
+    t.register("media.background@1", e, { version: "1.0.0", provider: "ST-BgLoader" });
+  else {
+    const i = n.__TAVERN_CAPABILITIES_MAP__ || /* @__PURE__ */ new Map();
+    i.set("media.background@1", e), n.__TAVERN_CAPABILITIES_MAP__ = i;
+  }
+} catch {
+}
 export {
   Ei as STBgLoaderExtension
 };
