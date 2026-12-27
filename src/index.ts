@@ -845,3 +845,21 @@ if (document.readyState === 'loading') {
 // Export global reference for debugging or external plugins
 (window as any).STBgLoader = instance;
 (window as any).stBgLoader = instance.getAPI();
+
+// Register as Tier-0 infrastructure capability (tavern-bridge-spec CapabilityBus contract)
+try {
+    const g = globalThis as Record<string, any>;
+    const capApi = Object.freeze({
+        version: '1.0.0',
+        provider: 'ST-BgLoader',
+        getAPI: () => instance.getAPI(),
+    });
+    const bus = g.__HOST_BRIDGE__?.capabilityBus || g.__TAVERN_CAPABILITIES__;
+    if (bus && typeof bus.register === 'function') {
+        bus.register('media.background@1', capApi, { version: '1.0.0', provider: 'ST-BgLoader' });
+    } else {
+        const reg: Map<string, unknown> = g.__TAVERN_CAPABILITIES_MAP__ || new Map();
+        reg.set('media.background@1', capApi);
+        g.__TAVERN_CAPABILITIES_MAP__ = reg;
+    }
+} catch { /* ignore */ }
