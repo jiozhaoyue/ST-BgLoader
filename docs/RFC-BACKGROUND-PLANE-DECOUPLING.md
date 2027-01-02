@@ -1,28 +1,60 @@
-# RFC：背景平面作用域收敛与特效/音频解耦重构
+# RFC：ST-BgLoader 硬编码全量清理与背景平面合成器通用化
 
-状态：草案（2027-01-02）
+状态：待敲定实施细节（2027-01-02）
 
-## 核心问题（基于现态代码核查）
+## 1. 全量硬编码盘点（基于源码行号实查）
 
-当前 `src/api/EndpointRegistry.ts`、`src/api/PublicAPI.ts`、`src/backend/AgentBridge.ts` 与 `src/types/index.ts` 把三类不同职责耦合在同一个单体扩展契约中：
+| # | 文件与行号 | 硬编码对象 | 耦合问题 |
+|---|------------|------------|----------|
+| 1 | `src/types/index.ts:27-58` | `BUILTIN_PRESETS`（6 组滤镜预设） | 视觉预设写死在类型层，新增样式须改 TS 源码 |
+| 2 | `src/types/index.ts:94-109` | `WEATHER_TYPES` / `WEATHER_LABELS`（6 种粒子词表） | 把通用视觉特效写死为「天气」业务枚举，并穿透至 `PublicAPI`、`AgentBridge` 与顶栏 UI |
+| 3 | `src/types/index.ts:110`、`src/visualizer/AudioVisualizer.ts` | `VisualizerMode = 'off' \| 'pulse' \| 'spectrum'` | 可视化模式封闭联合类型，直接耦合音频分析器 |
+| 4 | `src/types/index.ts:111` | `TransitionType`（5 种转场联合类型） | 转场算法封闭，外部扩展无法注册自定义转场 |
+| 5 | `src/types/index.ts:127-142`、`src/triggers/TriggerManager.ts` | `TriggerRule` / `TriggerAction`（`character`/`chat`/`regex`） | 与 `JS-Slash-Runner`（酒馆助手）及宿主正则职能重叠 |
+| 6 | `src/types/index.ts:237-242`、`src/audio/AmbientSoundGenerator.ts` | `AmbientSoundType = 'off' \| 'rain' \| 'fire' \| 'wind'` | 环境白噪音写死在特效分组，与背景渲染平面无关 |
+| 7 | `src/audio/AudioEngine.ts`、`src/api/EndpointRegistry.ts:43-54,84-87` | BGM / 播放列表 / 闷音（14 个端点） | 音频引擎深度耦合背景插件核心与 `PlaybackState` |
+| 8 | `src/types/index.ts:212-217`、`src/api/EndpointRegistry.ts:69-70` | `frostedChat`（`setFrostedChat`/`getFrostedChat`） | 越界修改宿主聊天容器 CSS，超出背景平面作用域 |
+| 9 | `src/types/index.ts:244-258,289-334`、`src/api/PublicAPI.ts:74-100` | `SceneSnapshot`、`BUILTIN_SCENES`（4 个硬编码场景）、`sanitizeImportedScene` | 扁平固定字段，新增任意图层或特效会被白名单清洗静默丢弃 |
+| 10 | `src/backend/AgentBridge.ts:2,98-102` | `WEATHER_TYPES` 工具枚举 | Agent 工具 schema 写死枚举，与运行时能力脱离 |
 
-1. **背景平面**（本仓真正职责）：`setBackground`、`clearBackground`、`setBackgroundVisible`、`isBackgroundVisible`、`setFilters`、`setParallax`、`setTransition`、`setFrostedChat`、`showTopbarDrawer`。
-2. **硬编码天气特效**：`WEATHER_TYPES = ['off', 'rain', 'snow', 'sakura', 'cyber_motes', 'scanlines']` 直接写死在类型层、API 层（`setWeather` / `getWeather` / `cycleWeather`）、Agent 工具 schema 与顶栏 UI 中。天气本质是通用叠层视觉特效（FX Layer）的预设，硬编码业务词会限制通用性与扩展性。
-3. **音频/BGM 耦合**：`playBGM`、`stopBGM`、`togglePlay`、`nextTrack`、`prevTrack`、`setVolume`、`setMuted`、`setMuffled`、`setBgmAutoAdvance`、`setAmbientSound`、`getPlaylist`、`setPlaybackMode`、`jumpToTrack` 占据大量端点。
+## 2. 通用化架构：背景平面合成器（`Stage` + `LayerRegistry`）
 
-## 重构目标与边界
+核心作用域严格收敛为**背景视口合成器（Background Plane Compositor）**，零入侵聊天区 DOM，与 `JS-Slash-Runner` 零功能重叠。
 
-- **唯一作用域**：`ST-BgLoader` 专注控制**背景平面（Background Plane）**及其通用中枢 API，包括背景媒体加载、滤镜、视差、转场、毛玻璃与插槽级通用 FX 图层挂载。
-- **零功能重叠原则**：与 `JS-Slash-Runner`（酒馆助手）保持职责边界清晰：脚本生命周期、对话宏、消息监听、正则触发交由宿主或 `JS-Slash-Runner` 承担，本仓仅暴露稳定的背景平面控制 API（`PostMessageBridge` / `CapabilityBus` `media.background@1`）。
-- **特效层通用化（移除硬编码 weather 词表）**：
-  - 将 `AtmosphereFX` 抽象为通用 `FxLayer` 注册表：`registerEffect(id, renderer)`、`setEffect(layerId, effectId, params)`、`clearEffect(layerId)`、`listEffects()`。
-  - 既有 `rain`、`snow`、`sakura`、`cyber_motes`、`scanlines` 降级为可插拔预设特效模块，与核心类型层与 API 契约解耦。
-- **音频子系统解耦**：
-  - 将 `src/audio/` 拆出为可选独立模块/适配器接口，仅在用户显式启用时挂载；核心背景平面构建与 API 发现不强依赖 BGM 状态。
+### 2.1 可插拔注册表
+- `LayerRegistry.register(type, factory)`：
+  - 内置基础 Provider：`media`（image/video/iframe/svg）、`fx`（通用 Canvas/WebGL/CSS 特效，原 `rain`/`snow`/`sakura`/`cyber_motes`/`scanlines` 降级为内置 `fx` 预设）、`shader`（自定义片段着色器）。
+- `TransitionRegistry.register(id, handler)`：原 5 种转场迁移为内置注册项。
+- `PresetStore`：纯 JSON 数据驱动滤镜与场景组合，移除 TS 源码硬编码主题场景。
 
-## 分阶段推进（由易到难）
+### 2.2 统一中枢 API（`media.background@2` / 8 个正交原语）
+- `stage.mountLayer(id, spec, transition?)`
+- `stage.updateLayer(id, patch, transition?)`
+- `stage.unmountLayer(id, transition?)`
+- `stage.applyState(stageState)` / `stage.exportState()`
+- `stage.setVisible(bool)` / `stage.setInteractive(bool)`
+- `stage.listLayers()` / `stage.listProviders()`
 
-1. **P0（最易 · 零破坏）**：在 `EndpointRegistry.ts` 中按职责将现有端点清晰标注为 `plane-core`、`fx-layer`、`audio-optional` 三组，文档化核心中枢 API 边界。
-2. **P1（中）**：新增通用 FX 图层接口（`setEffect` / `clearEffect` / `listEffects`），把现有粒子渲染器注册为内置特效预设，保留 `setWeather` 仅作受控过渡或待迁移入口并在下个主版本清理。
-3. **P2（中）**：清理 `AgentBridge.ts` 中硬编码的 `WEATHER_TYPES` 枚举，改为动态从 FX 注册表生成 tool schema。
-4. **P3（高）**：把 `src/audio/` 彻底隔离为可选插件包/独立开关模块，完成无音频模式下背景平面的独立构建与测试验收。
+### 2.3 跨仓冻结契约（`StageState v2`）
+```ts
+export interface LayerSpec {
+  type: string; // e.g. 'media' | 'fx' | 'shader'
+  zIndex: number;
+  visible?: boolean;
+  source?: string;
+  filters?: Record<string, number | string>;
+  transform?: Record<string, number | string>;
+  params?: Record<string, unknown>;
+}
+
+export interface StageStateV2 {
+  version: 2;
+  layers: Record<string, LayerSpec>;
+  transition?: { id: string; durationMs?: number };
+}
+```
+
+### 2.4 剥离清单
+- 移除 `src/triggers/`（`TriggerManager.ts`）与 `addTriggerRule`/`removeTriggerRule`/`getTriggerRules`：触发事件由 `JS-Slash-Runner` 或角色卡前端调用 `stage.*` API。
+- 移除 `frostedChat` 聊天区样式注入。
+- 隔离 `src/audio/`（`AudioEngine.ts`、`AmbientSoundGenerator.ts`）与 `src/visualizer/`，退出核心构建包。
