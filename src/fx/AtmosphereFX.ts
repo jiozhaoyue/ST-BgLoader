@@ -1,4 +1,4 @@
-import { WeatherOptions, WeatherType } from '../types';
+import { EffectOptions, EffectType } from '../types';
 
 interface Particle {
     x: number;
@@ -22,7 +22,7 @@ export class AtmosphereFX {
     private animFrameId: number | null = null;
     private resizeObserver: ResizeObserver | null = null;
 
-    private currentOptions: WeatherOptions = {
+    private currentOptions: EffectOptions = {
         type: 'off',
         density: 'medium',
         speed: 1.0,
@@ -117,7 +117,7 @@ export class AtmosphereFX {
         }
     }
 
-    public setWeather(options: WeatherOptions): void {
+    public setEffect(options: EffectOptions): void {
         this.currentOptions = { ...options };
         this.scanlinePattern = null;
 
@@ -157,7 +157,7 @@ export class AtmosphereFX {
         }
     }
 
-    private createParticle(type: WeatherType, randomY = false): Particle {
+    private createParticle(type: EffectType, randomY = false): Particle {
         const y = randomY ? Math.random() * this.height : -20;
         const x = Math.random() * (this.width + 400) - 200;
         const speedMultiplier = this.currentOptions.speed;

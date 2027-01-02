@@ -1,24 +1,23 @@
 import {
     BgLoaderSettings,
-    BUILTIN_PRESETS,
-    BUILTIN_SCENES,
     FilterPreset,
     MediaItem,
     MediaType,
-    mergeSettings,
     PlaybackMode,
-    SceneSnapshot,
-    TransitionType,
-    TriggerRule,
+    StageScene,
+    TakeoverLevel,
+    TransitionId,
     VisualizerMode,
     VisualizerOptions,
-    WeatherOptions,
-    WeatherType,
-    WEATHER_LABELS,
-    WEATHER_TYPES,
+    VisualFilters,
+    EffectOptions,
+    EffectType,
     AmbientSoundOptions,
-    AmbientSoundType,
+    AmbientSoundId,
+    mergeSettings,
 } from '../types';
+import { defaultPresetCatalog } from '../core/PresetCatalog';
+import { defaultTransitionRegistry } from '../core/TransitionRegistry';
 import { CacheManager } from '../cache/CacheManager';
 import { AuthorityBridge } from '../backend/AuthorityBridge';
 import { HostBridge } from '../bridge/HostBridge';
@@ -39,13 +38,12 @@ export interface TopbarBackgroundDrawerCallbacks {
     onMiniPlayerToggle: (visible: boolean) => void;
     onCapsuleOnPlayToggle?: (enabled: boolean) => void;
     onPlaybackModeChanged: (mode: PlaybackMode) => void;
-    onWeatherChanged?: (weather: WeatherOptions) => void;
+    onEffectChanged?: (effect: EffectOptions) => void;
     onVisualizerChanged?: (visualizer: VisualizerOptions) => void;
     onParallaxChanged?: (parallax: { enabled: boolean; intensity: number }) => void;
-    onTransitionChanged?: (type: TransitionType, durationMs: number) => void;
+    onTransitionChanged?: (type: TransitionId, durationMs: number) => void;
     onMuffleChanged?: (muffled: boolean) => void;
     onAmbientSoundChanged?: (options: AmbientSoundOptions) => void;
-    onFrostedChatChanged?: (options: { enabled: boolean; blur: number; opacity: number }) => void;
     onSceneApplied?: (sceneId: string) => void;
     /** F2 场景分享：导出当前用户场景信封（null = 无场景管理器）。 */
     onScenesExport?: () => unknown;
@@ -345,23 +343,15 @@ export class TopbarBackgroundDrawer {
                             <div class="st-bgloader-check-stack">
                                 ${UIComponents.renderCheckbox({ id: 'st_bg_interactive', label: '背景交互', checked: this.settings.interactiveBackground })}
                             </div>
-                            <div class="st-bgloader-group-subtitle"><i class="fa-solid fa-eye"></i>毛玻璃</div>
-                            <div class="st-bgloader-check-stack">
-                                ${UIComponents.renderCheckbox({ id: 'st_frosted_enabled', label: '启用', checked: this.settings.frostedChat.enabled })}
-                            </div>
-                            ${UIComponents.renderSlider({ id: 'st_frosted_blur', valId: 'st_frosted_blur_val', label: '模糊', min: 0, max: 25, step: 1, value: this.settings.frostedChat.blur, unit: 'px' })}
-                            ${UIComponents.renderSlider({ id: 'st_frosted_opacity', valId: 'st_frosted_opacity_val', label: '不透明', min: 20, max: 100, step: 5, value: this.settings.frostedChat.opacity, unit: '%' })}
                             <div class="st-bgloader-group-subtitle"><i class="fa-solid fa-wand-magic-sparkles"></i>转场</div>
                             ${UIComponents.renderSelect({
                                 id: 'st_transition_effect',
                                 label: '效果',
-                                options: [
-                                    { value: 'fade', label: '淡入', selected: this.settings.transitionEffect === 'fade' },
-                                    { value: 'zoom_fade', label: '缩放', selected: this.settings.transitionEffect === 'zoom_fade' },
-                                    { value: 'blur_fade', label: '柔焦', selected: this.settings.transitionEffect === 'blur_fade' },
-                                    { value: 'slide_left', label: '左移', selected: this.settings.transitionEffect === 'slide_left' },
-                                    { value: 'slide_right', label: '右移', selected: this.settings.transitionEffect === 'slide_right' },
-                                ],
+                                options: defaultTransitionRegistry.list().map((t) => ({
+                                    value: t.id,
+                                    label: t.label,
+                                    selected: this.settings.transitionEffect === t.id,
+                                })),
                             })}
                             ${UIComponents.renderSlider({ id: 'st_transition_dur', valId: 'st_transition_dur_val', label: '时长', min: 200, max: 1500, step: 50, value: this.settings.transitionDurationMs, unit: 'ms' })}
                         `,
@@ -372,23 +362,23 @@ export class TopbarBackgroundDrawer {
                         title: '氛围',
                         icon: 'fa-cloud-sun-rain',
                         contentHtml: `
-                            <div class="st-bgloader-group-subtitle"><i class="fa-solid fa-cloud-sun-rain"></i>天气</div>
+                            <div class="st-bgloader-group-subtitle"><i class="fa-solid fa-sparkles"></i>特效</div>
                             ${UIComponents.renderSelect({
                                 id: 'st_weather_type',
-                                label: '天气',
-                                options: WEATHER_TYPES.map((t) => ({ value: t, label: WEATHER_LABELS[t], selected: this.settings.weather.type === t })),
+                                label: '特效',
+                                options: defaultPresetCatalog.listEffectPresets().map((p) => ({ value: p.id, label: p.label, selected: this.settings.effect.type === p.id })),
                             })}
                             ${UIComponents.renderSelect({
                                 id: 'st_weather_density',
                                 label: '密度',
                                 options: [
-                                    { value: 'low', label: '稀疏', selected: this.settings.weather.density === 'low' },
-                                    { value: 'medium', label: '适中', selected: this.settings.weather.density === 'medium' },
-                                    { value: 'high', label: '密集', selected: this.settings.weather.density === 'high' },
+                                    { value: 'low', label: '稀疏', selected: this.settings.effect.density === 'low' },
+                                    { value: 'medium', label: '适中', selected: this.settings.effect.density === 'medium' },
+                                    { value: 'high', label: '密集', selected: this.settings.effect.density === 'high' },
                                 ],
                             })}
-                            ${UIComponents.renderSlider({ id: 'st_weather_speed', valId: 'st_weather_speed_val', label: '速度', min: 5, max: 25, step: 1, value: Math.round(this.settings.weather.speed * 10), unit: 'x' })}
-                            ${UIComponents.renderSlider({ id: 'st_weather_opacity', valId: 'st_weather_opacity_val', label: '不透明', min: 10, max: 100, step: 5, value: Math.round(this.settings.weather.opacity * 100), unit: '%' })}
+                            ${UIComponents.renderSlider({ id: 'st_weather_speed', valId: 'st_weather_speed_val', label: '速度', min: 5, max: 25, step: 1, value: Math.round(this.settings.effect.speed * 10), unit: 'x' })}
+                            ${UIComponents.renderSlider({ id: 'st_weather_opacity', valId: 'st_weather_opacity_val', label: '不透明', min: 10, max: 100, step: 5, value: Math.round(this.settings.effect.opacity * 100), unit: '%' })}
                             <div class="st-bgloader-group-subtitle"><i class="fa-solid fa-chart-simple"></i>动效</div>
                             ${UIComponents.renderSelect({
                                 id: 'st_visualizer_mode',
@@ -452,39 +442,6 @@ export class TopbarBackgroundDrawer {
                                 <label>分</label>
                             </div>
                             ${UIComponents.renderSlider({ id: 'st_bgm_auto_advance_fade', valId: 'st_bgm_auto_advance_fade_val', label: '淡入淡出', min: 0, max: 2000, step: 100, value: this.settings.bgmAutoAdvance.fadeMs, unit: ' ms' })}
-                        `,
-                    })}
-
-                    ${UIComponents.renderGroup({
-                        id: 'st_group_auto',
-                        title: '自动化',
-                        icon: 'fa-bolt',
-                        contentHtml: `
-                            <div class="st-bgloader-trigger-list" id="st_trigger_list"></div>
-                            <div class="st-bgloader-trigger-form" id="st_trigger_form" style="display: none;">
-                                ${UIComponents.renderSelect({
-                                    id: 'st_trigger_type',
-                                    label: '类型',
-                                    options: [
-                                        { value: 'character', label: '角色' },
-                                        { value: 'chat', label: '聊天' },
-                                        { value: 'regex', label: '正则' },
-                                    ],
-                                })}
-                                <div class="st-bgloader-preset-row">
-                                    <label>规则:</label>
-                                    <input type="text" id="st_trigger_name" class="text_pole" placeholder="名称" />
-                                </div>
-                                <div class="st-bgloader-preset-row">
-                                    <label>匹配:</label>
-                                    <input type="text" id="st_trigger_pattern" class="text_pole" placeholder="匹配文本" />
-                                </div>
-                                <div class="st-bgloader-btn-row">
-                                    ${UIComponents.renderButton({ id: 'st_trigger_confirm_btn', icon: 'fa-check', label: '添加' })}
-                                    ${UIComponents.renderButton({ id: 'st_trigger_cancel_btn', label: '取消' })}
-                                </div>
-                            </div>
-                            ${UIComponents.renderButton({ id: 'st_trigger_add_btn', variant: 'full', icon: 'fa-plus', label: '添加' })}
                         `,
                     })}
 
@@ -716,22 +673,22 @@ export class TopbarBackgroundDrawer {
         const weatherType = this.panel.querySelector('#st_weather_type') as HTMLSelectElement | null;
         const weatherDensity = this.panel.querySelector('#st_weather_density') as HTMLSelectElement | null;
         const updateWeather = () => {
-            if (weatherType) this.settings.weather.type = weatherType.value as WeatherType;
-            if (weatherDensity) this.settings.weather.density = weatherDensity.value as WeatherOptions['density'];
-            this.callbacks.onWeatherChanged?.(this.settings.weather);
+            if (weatherType) this.settings.effect.type = weatherType.value as EffectType;
+            if (weatherDensity) this.settings.effect.density = weatherDensity.value as EffectOptions['density'];
+            this.callbacks.onEffectChanged?.(this.settings.effect);
             this.save();
         };
         weatherType?.addEventListener('change', updateWeather);
         weatherDensity?.addEventListener('change', updateWeather);
 
         bindSlider('st_weather_speed', 'st_weather_speed_val', 'x', (val) => {
-            this.settings.weather.speed = val / 10;
-            this.callbacks.onWeatherChanged?.(this.settings.weather);
+            this.settings.effect.speed = val / 10;
+            this.callbacks.onEffectChanged?.(this.settings.effect);
             this.save();
         });
         bindSlider('st_weather_opacity', 'st_weather_opacity_val', '%', (val) => {
-            this.settings.weather.opacity = val / 100;
-            this.callbacks.onWeatherChanged?.(this.settings.weather);
+            this.settings.effect.opacity = val / 100;
+            this.callbacks.onEffectChanged?.(this.settings.effect);
             this.save();
         });
 
@@ -763,7 +720,7 @@ export class TopbarBackgroundDrawer {
         // Ambient Sound
         const ambientType = this.panel.querySelector('#st_ambient_type') as HTMLSelectElement | null;
         ambientType?.addEventListener('change', () => {
-            this.settings.ambientSound.type = ambientType.value as AmbientSoundType;
+            this.settings.ambientSound.type = ambientType.value as AmbientSoundId;
             this.callbacks.onAmbientSoundChanged?.(this.settings.ambientSound);
             this.save();
         });
@@ -773,28 +730,10 @@ export class TopbarBackgroundDrawer {
             this.save();
         });
 
-        // Frosted Chat
-        const frostedCb = this.panel.querySelector('#st_frosted_enabled') as HTMLInputElement | null;
-        frostedCb?.addEventListener('change', () => {
-            this.settings.frostedChat.enabled = frostedCb.checked;
-            this.callbacks.onFrostedChatChanged?.(this.settings.frostedChat);
-            this.save();
-        });
-        bindSlider('st_frosted_blur', 'st_frosted_blur_val', 'px', (val) => {
-            this.settings.frostedChat.blur = val;
-            this.callbacks.onFrostedChatChanged?.(this.settings.frostedChat);
-            this.save();
-        });
-        bindSlider('st_frosted_opacity', 'st_frosted_opacity_val', '%', (val) => {
-            this.settings.frostedChat.opacity = val;
-            this.callbacks.onFrostedChatChanged?.(this.settings.frostedChat);
-            this.save();
-        });
-
         // Transitions
         const transSelect = this.panel.querySelector('#st_transition_effect') as HTMLSelectElement | null;
         transSelect?.addEventListener('change', () => {
-            this.settings.transitionEffect = transSelect.value as TransitionType;
+            this.settings.transitionEffect = transSelect.value as TransitionId;
             this.callbacks.onTransitionChanged?.(this.settings.transitionEffect, this.settings.transitionDurationMs);
             this.save();
         });
@@ -922,7 +861,6 @@ export class TopbarBackgroundDrawer {
         // Presets & Scenes
         this.updatePresetSelect();
         this.updateSceneSelect();
-        this.updateTriggersUI();
     }
 
     private save(): void {
@@ -935,7 +873,6 @@ export class TopbarBackgroundDrawer {
         this.updateSettingsControls();
         this.updatePresetSelect();
         this.updateSceneSelect();
-        this.updateTriggersUI();
         void this.updateCacheStats();
         this.updateCloudPanel();
     }
@@ -977,10 +914,10 @@ export class TopbarBackgroundDrawer {
             if (el) el.checked = v;
         };
 
-        setSelect('st_weather_type', this.settings.weather.type);
-        setSelect('st_weather_density', this.settings.weather.density);
-        setVal('st_weather_speed', 'st_weather_speed_val', Math.round(this.settings.weather.speed * 10), 'x');
-        setVal('st_weather_opacity', 'st_weather_opacity_val', Math.round(this.settings.weather.opacity * 100), '%');
+        setSelect('st_weather_type', this.settings.effect.type);
+        setSelect('st_weather_density', this.settings.effect.density);
+        setVal('st_weather_speed', 'st_weather_speed_val', Math.round(this.settings.effect.speed * 10), 'x');
+        setVal('st_weather_opacity', 'st_weather_opacity_val', Math.round(this.settings.effect.opacity * 100), '%');
 
         setSelect('st_visualizer_mode', this.settings.visualizer.mode);
         setVal('st_visualizer_sens', 'st_visualizer_sens_val', Math.round(this.settings.visualizer.sensitivity * 10), 'x');
@@ -990,9 +927,6 @@ export class TopbarBackgroundDrawer {
         setSelect('st_ambient_type', this.settings.ambientSound.type);
         setVal('st_ambient_vol', 'st_ambient_vol_val', Math.round(this.settings.ambientSound.volume * 100), '%');
 
-        setChecked('st_frosted_enabled', this.settings.frostedChat.enabled);
-        setVal('st_frosted_blur', 'st_frosted_blur_val', this.settings.frostedChat.blur, 'px');
-        setVal('st_frosted_opacity', 'st_frosted_opacity_val', this.settings.frostedChat.opacity, '%');
 
         setSelect('st_transition_effect', this.settings.transitionEffect);
         setVal('st_transition_dur', 'st_transition_dur_val', this.settings.transitionDurationMs, 'ms');
@@ -1439,7 +1373,7 @@ export class TopbarBackgroundDrawer {
         if (!select) return;
         select.innerHTML = '';
 
-        Object.values(BUILTIN_PRESETS).forEach((p) => {
+        defaultPresetCatalog.listFilterPresets().forEach((p) => {
             const opt = document.createElement('option');
             opt.value = p.id;
             opt.textContent = p.name;
@@ -1458,7 +1392,7 @@ export class TopbarBackgroundDrawer {
         select.onchange = () => {
             const val = select.value;
             this.settings.activePresetId = val;
-            const targetFilters = BUILTIN_PRESETS[val]?.filters || this.settings.userPresets?.[val];
+            const targetFilters = defaultPresetCatalog.getFilterPreset(val)?.filters || this.settings.userPresets?.[val];
             if (targetFilters) {
                 this.settings.filters = { ...targetFilters };
                 this.updateFilterSliders();
@@ -1485,14 +1419,14 @@ export class TopbarBackgroundDrawer {
         if (delBtn) {
             delBtn.onclick = () => {
                 const cur = select.value;
-                if (BUILTIN_PRESETS[cur]) {
+                if (defaultPresetCatalog.getFilterPreset(cur)) {
                     void HostBridge.getInstance().alertDialog('无法删除内置预设');
                     return;
                 }
                 if (this.settings.userPresets?.[cur]) {
                     delete this.settings.userPresets[cur];
                     this.settings.activePresetId = 'default';
-                    this.settings.filters = { ...BUILTIN_PRESETS.default.filters };
+                    this.settings.filters = { ...defaultPresetCatalog.getDefaultFilters() };
                     this.updateFilterSliders();
                     this.save();
                     this.updatePresetSelect();
@@ -1513,7 +1447,7 @@ export class TopbarBackgroundDrawer {
                 ph.textContent = placeholder;
                 target.appendChild(ph);
             }
-            Object.values(BUILTIN_SCENES).forEach((s) => {
+            Object.values(defaultPresetCatalog.listStagePresets()).forEach((s) => {
                 const opt = document.createElement('option');
                 opt.value = s.id;
                 opt.textContent = s.name;
@@ -1550,11 +1484,10 @@ export class TopbarBackgroundDrawer {
                     id,
                     name,
                     presetId: this.settings.activePresetId,
-                    weather: { ...this.settings.weather },
+                    effect: { ...this.settings.effect },
                     visualizer: { ...this.settings.visualizer },
                     parallax: { ...this.settings.parallax },
                     ambientSound: { ...this.settings.ambientSound },
-                    frostedChat: this.settings.frostedChat.enabled,
                     isBuiltin: false,
                 };
                 this.settings.activeSceneId = id;
@@ -1567,7 +1500,7 @@ export class TopbarBackgroundDrawer {
         if (delBtn) {
             delBtn.onclick = () => {
                 const cur = (this.panel?.querySelector('#st_scene_select') as HTMLSelectElement | null)?.value ?? '';
-                if (BUILTIN_SCENES[cur]) {
+                if (defaultPresetCatalog.hasBuiltinScene(cur)) {
                     void HostBridge.getInstance().alertDialog('无法删除内置场景');
                     return;
                 }
@@ -1626,88 +1559,6 @@ export class TopbarBackgroundDrawer {
                 };
                 reader.readAsText(file);
             });
-        }
-    }
-
-    private updateTriggersUI(): void {
-        const list = this.panel?.querySelector('#st_trigger_list');
-        if (!list) return;
-        list.innerHTML = '';
-
-        const rules = this.settings.triggerRules || [];
-        if (rules.length === 0) {
-            list.innerHTML = '<div class="st-bgloader-dim-text">暂无规则</div>';
-        } else {
-            rules.forEach((rule, idx) => {
-                const row = document.createElement('div');
-                row.className = 'st-bgloader-trigger-row';
-                row.innerHTML = `
-                    <input type="checkbox" ${rule.enabled ? 'checked' : ''} class="st-bgloader-trigger-check" />
-                    <span class="st-bgloader-trigger-badge">${rule.type === 'character' ? '角色' : rule.type === 'chat' ? '聊天' : '正则'}</span>
-                    <span class="st-bgloader-trigger-name">${escapeHtml(rule.name)}</span>
-                    <span class="st-bgloader-trigger-pattern">${escapeHtml(rule.pattern)}</span>
-                    <button type="button" class="menu_button menu_button_icon menu_button_danger st-bgloader-trigger-del"><i class="fa-solid fa-trash"></i></button>
-                `;
-
-                row.querySelector('.st-bgloader-trigger-check')?.addEventListener('change', (e) => {
-                    rule.enabled = (e.target as HTMLInputElement).checked;
-                    this.save();
-                });
-
-                row.querySelector('.st-bgloader-trigger-del')?.addEventListener('click', () => {
-                    this.settings.triggerRules.splice(idx, 1);
-                    this.save();
-                    this.updateTriggersUI();
-                });
-
-                list.appendChild(row);
-            });
-        }
-
-        const form = this.panel?.querySelector('#st_trigger_form') as HTMLElement | null;
-        const addBtn = this.panel?.querySelector('#st_trigger_add_btn') as HTMLElement | null;
-        const cancelBtn = this.panel?.querySelector<HTMLButtonElement>('#st_trigger_cancel_btn');
-        const confirmBtn = this.panel?.querySelector<HTMLButtonElement>('#st_trigger_confirm_btn');
-
-        if (addBtn && form) {
-            (addBtn as HTMLElement).onclick = () => {
-                form.style.display = 'block';
-                addBtn.style.display = 'none';
-            };
-        }
-        if (cancelBtn && form && addBtn) {
-            cancelBtn.onclick = () => {
-                form.style.display = 'none';
-                addBtn.style.display = 'block';
-            };
-        }
-        if (confirmBtn && form && addBtn) {
-            confirmBtn.onclick = () => {
-                const type = (this.panel?.querySelector('#st_trigger_type') as HTMLSelectElement)?.value as TriggerRule['type'];
-                const name = (this.panel?.querySelector('#st_trigger_name') as HTMLInputElement)?.value.trim();
-                const pattern = (this.panel?.querySelector('#st_trigger_pattern') as HTMLInputElement)?.value.trim();
-                if (!name || !pattern) {
-                    void HostBridge.getInstance().alertDialog('名称、匹配文本必填');
-                    return;
-                }
-                const newRule: TriggerRule = {
-                    id: 'trig_' + Date.now(),
-                    name,
-                    enabled: true,
-                    type,
-                    pattern,
-                    action: {
-                        preset: this.settings.activePresetId,
-                        weather: this.settings.weather.type,
-                    },
-                };
-                if (!this.settings.triggerRules) this.settings.triggerRules = [];
-                this.settings.triggerRules.push(newRule);
-                this.save();
-                this.updateTriggersUI();
-                form.style.display = 'none';
-                addBtn.style.display = 'block';
-            };
         }
     }
 

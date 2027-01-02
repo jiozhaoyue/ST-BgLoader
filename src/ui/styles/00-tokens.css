@@ -8,7 +8,7 @@
      BodyColor #e0e0e0 / BorderColor rgba(255,255,255,0.1) /
      QuoteColor #4fa3d1 / BlurTintColor #1e1e24。
    ⚠ 新增 UI 面时必须把它的根选择器加入下方清单，否则语义变量在该面不解析。
-   FrostedGlass 作用于宿主聊天区，故把 body 上的 .st-bgloader-frosted-active 一并纳入。
+   背景舞台与设置抽屉共享深色设计变量。
    ========================================================================= */
 
 .st-bgloader-panel,

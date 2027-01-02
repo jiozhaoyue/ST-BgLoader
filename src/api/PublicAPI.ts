@@ -1,29 +1,31 @@
 import {
     VisualFilters,
-    BUILTIN_PRESETS,
+    FilterPreset,
     MediaItem,
     MediaType,
     PlaybackState,
     PreloadOptions,
     PreloadResult,
-    WeatherOptions,
-    WeatherType,
+    EffectOptions,
+    EffectType,
     VisualizerOptions,
     VisualizerMode,
-    TransitionType,
-    TriggerRule,
+    TransitionId,
     AmbientSoundOptions,
-    AmbientSoundType,
-    SceneSnapshot,
-    WEATHER_TYPES,
+    AmbientSoundId,
+    StageScene,
     BgLoaderSettings,
     mergeSettings,
     PlaybackMode,
 } from '../types';
+import { defaultPresetCatalog, type EffectPreset, type TransitionPreset } from '../core/PresetCatalog';
+import { defaultTransitionRegistry } from '../core/TransitionRegistry';
+import type { LayerSpec } from '../core/LayerRegistry';
+import type { StageState } from '../core/Stage';
 import type { STBgLoaderExtension } from '../index';
 import { detectMediaType } from '../core/mediaType';
 import { HostBridge as HostBridgeSingleton } from '../bridge/HostBridge';
-import { API_VERSION, getEndpointCategories, ENDPOINT_METHODS } from './EndpointRegistry';
+import { getEndpointCategories, ENDPOINT_METHODS } from './EndpointRegistry';
 
 export const PLAYBACK_MODES: readonly string[] = ['loop', 'single', 'shuffle'];
 
@@ -49,7 +51,7 @@ export interface SceneExportEnvelope {
     format: 'st-bgloader-scenes';
     version: 1;
     exportedAt: string;
-    scenes: SceneSnapshot[];
+    scenes: StageScene[];
 }
 
 const SCENES_EXPORT_FORMAT = 'st-bgloader-scenes';
@@ -73,13 +75,13 @@ function pickPlainObject(src: Record<string, unknown>, key: string): Record<stri
  * 单场景白名单清洗：只拷贝已知字段且逐字段校验基本形状，未知字段一律丢弃——
  * 恶意/陈旧导出文件不能把任意键灌进设置文档。id 必须是非空字符串；name 缺省回落 id。
  */
-function sanitizeImportedScene(raw: unknown): SceneSnapshot | null {
+function sanitizeImportedScene(raw: unknown): StageScene | null {
     if (!isPlainRecord(raw)) return null;
     const id = typeof raw.id === 'string' ? raw.id.trim() : '';
     if (!id) return null;
     const name = typeof raw.name === 'string' && raw.name.trim().length > 0 ? raw.name.trim() : id;
 
-    const scene: SceneSnapshot = { id, name };
+    const scene: StageScene = { id, name };
     const mediaId = pickString(raw, 'mediaId');
     if (mediaId) scene.mediaId = mediaId;
     const mediaUrl = pickString(raw, 'mediaUrl');
@@ -90,8 +92,8 @@ function sanitizeImportedScene(raw: unknown): SceneSnapshot | null {
     if (presetId) scene.presetId = presetId;
     const filters = pickPlainObject(raw, 'filters');
     if (filters) scene.filters = filters as unknown as VisualFilters;
-    const weather = pickPlainObject(raw, 'weather');
-    if (weather) scene.weather = weather as unknown as WeatherOptions;
+    const effect = pickPlainObject(raw, 'effect') ?? pickPlainObject(raw, 'weather');
+    if (effect) scene.effect = effect as unknown as EffectOptions;
     const visualizer = pickPlainObject(raw, 'visualizer');
     if (visualizer) scene.visualizer = visualizer as unknown as VisualizerOptions;
     const parallax = pickPlainObject(raw, 'parallax');
@@ -100,7 +102,6 @@ function sanitizeImportedScene(raw: unknown): SceneSnapshot | null {
     }
     const ambientSound = pickPlainObject(raw, 'ambientSound');
     if (ambientSound) scene.ambientSound = ambientSound as unknown as AmbientSoundOptions;
-    if (typeof raw.frostedChat === 'boolean') scene.frostedChat = raw.frostedChat;
     return scene;
 }
 
@@ -317,7 +318,7 @@ export class PublicAPI {
 
     public applyPreset(presetId: string): void {
         const settings = this.ext.getSettings();
-        let filters: VisualFilters | undefined = BUILTIN_PRESETS[presetId]?.filters;
+        let filters: VisualFilters | undefined = defaultPresetCatalog.getFilterPreset(presetId)?.filters;
         if (!filters && settings.userPresets[presetId]) {
             filters = settings.userPresets[presetId];
         }
@@ -341,13 +342,75 @@ export class PublicAPI {
     }
 
     /**
-     * Atmospheric weather & particle FX
+     * Stage primitives & visual effects
      */
-    public setWeather(typeOrOptions: WeatherType | WeatherOptions, options?: Partial<WeatherOptions>): void {
-        let opts: WeatherOptions;
+    public listPresets() {
+        return {
+            filters: defaultPresetCatalog.listFilterPresets(),
+            effects: defaultPresetCatalog.listEffectPresets(),
+            ambients: defaultPresetCatalog.listAmbientPresets(),
+            visualizers: defaultPresetCatalog.listVisualizerPresets(),
+            transitions: defaultTransitionRegistry.list(),
+            scenes: Object.values(defaultPresetCatalog.listStagePresets()),
+        };
+    }
+
+    public registerEffectPreset(preset: EffectPreset): void {
+        defaultPresetCatalog.registerEffectPreset(preset);
+    }
+
+    public registerFilterPreset(preset: FilterPreset): void {
+        defaultPresetCatalog.registerFilterPreset(preset);
+    }
+
+    public registerTransition(preset: TransitionPreset): void {
+        defaultTransitionRegistry.register(preset);
+    }
+
+    public async mountLayer(id: string, spec: LayerSpec): Promise<void> {
+        await this.ext.getStage().mountLayer(id, spec);
+        this.emit('stage-change', this.ext.getStage().exportState());
+    }
+
+    public async updateLayer(id: string, patch: Partial<LayerSpec>): Promise<void> {
+        await this.ext.getStage().updateLayer(id, patch);
+        this.emit('stage-change', this.ext.getStage().exportState());
+    }
+
+    public async unmountLayer(id: string): Promise<boolean> {
+        const ok = await this.ext.getStage().unmountLayer(id);
+        if (ok) this.emit('stage-change', this.ext.getStage().exportState());
+        return ok;
+    }
+
+    public listLayers(): Record<string, LayerSpec> {
+        return this.ext.getStage().listLayers();
+    }
+
+    public listProviders(): string[] {
+        return this.ext.getStage().listProviders();
+    }
+
+    public async applyStageState(state: Partial<StageState>): Promise<void> {
+        await this.ext.getStage().applyState(state);
+        this.emit('stage-change', this.ext.getStage().exportState());
+    }
+
+    public exportStageState(): StageState {
+        return this.ext.getStage().exportState();
+    }
+
+    public async playEffect(typeOrSpec: string | Record<string, unknown>, params?: Record<string, unknown>): Promise<void> {
+        await this.ext.getStage().playEffect(typeOrSpec, params);
+    }
+
+    public setEffect(typeOrOptions: EffectType | EffectOptions, options?: Partial<EffectOptions>): void {
+        let opts: EffectOptions;
         if (typeof typeOrOptions === 'string') {
+            const presetDefaults = defaultPresetCatalog.getEffectPreset(typeOrOptions)?.defaults ?? {};
             opts = {
-                ...this.ext.getSettings().weather,
+                ...this.ext.getSettings().effect,
+                ...presetDefaults,
                 type: typeOrOptions,
                 ...(options || {}),
             };
@@ -355,22 +418,15 @@ export class PublicAPI {
             opts = { ...typeOrOptions };
         }
 
-        // External callers (agent tools, third-party scripts) are not bound by the TS union;
-        // a bogus type would otherwise be persisted and leave the FX loop spinning on a
-        // type no renderer knows.
-        if (!WEATHER_TYPES.includes(opts.type)) {
-            console.warn(`[ST-BgLoader PublicAPI] Ignored invalid weather type "${String(opts.type)}".`);
-            return;
-        }
-
-        this.ext.getSettings().weather = opts;
-        this.ext.getAtmosphereFX().setWeather(opts);
+        if (!opts.type || typeof opts.type !== 'string') return;
+        this.ext.getSettings().effect = opts;
+        this.ext.getAtmosphereFX().setEffect(opts);
         this.ext.saveSettings();
-        this.emit('weather-change', opts);
+        this.emit('effect-change', opts);
     }
 
-    public getWeather(): WeatherOptions {
-        return { ...this.ext.getSettings().weather };
+    public getEffect(): EffectOptions {
+        return { ...this.ext.getSettings().effect };
     }
 
     /**
@@ -414,7 +470,7 @@ export class PublicAPI {
     /**
      * Transition effect and duration
      */
-    public setTransition(type: TransitionType, durationMs?: number): void {
+    public setTransition(type: TransitionId, durationMs?: number): void {
         this.ext.getSettings().transitionEffect = type;
         if (durationMs !== undefined) {
             this.ext.getSettings().transitionDurationMs = durationMs;
@@ -424,31 +480,12 @@ export class PublicAPI {
         this.emit('transition-change', type, this.ext.getSettings().transitionDurationMs);
     }
 
-    /**
-     * Trigger rule management
-     */
-    public addTriggerRule(rule: TriggerRule): void {
-        this.ext.getTriggerManager().addRule(rule);
-        this.ext.getSettings().triggerRules = this.ext.getTriggerManager().getRules();
-        this.ext.saveSettings();
-        this.emit('trigger-rules-change', this.ext.getSettings().triggerRules);
-    }
 
-    public removeTriggerRule(id: string): void {
-        this.ext.getTriggerManager().removeRule(id);
-        this.ext.getSettings().triggerRules = this.ext.getTriggerManager().getRules();
-        this.ext.saveSettings();
-        this.emit('trigger-rules-change', this.ext.getSettings().triggerRules);
-    }
-
-    public getTriggerRules(): TriggerRule[] {
-        return this.ext.getTriggerManager().getRules();
-    }
 
     /**
      * Ambient sound generator (procedural rain, fire, wind)
      */
-    public setAmbientSound(typeOrOptions: AmbientSoundType | AmbientSoundOptions, volume?: number): void {
+    public setAmbientSound(typeOrOptions: AmbientSoundId | AmbientSoundOptions, volume?: number): void {
         let opts: AmbientSoundOptions;
         if (typeof typeOrOptions === 'string') {
             opts = {
@@ -469,24 +506,7 @@ export class PublicAPI {
         return { ...this.ext.getSettings().ambientSound };
     }
 
-    /**
-     * Frosted glass transparent chat bubbles UI
-     */
-    public setFrostedChat(enabled: boolean, options?: { blur?: number; opacity?: number }): void {
-        const updated = {
-            enabled,
-            blur: options?.blur !== undefined ? options.blur : this.ext.getSettings().frostedChat.blur,
-            opacity: options?.opacity !== undefined ? options.opacity : this.ext.getSettings().frostedChat.opacity,
-        };
-        this.ext.getSettings().frostedChat = updated;
-        this.ext.getFrostedGlassController().setOptions(updated);
-        this.ext.saveSettings();
-        this.emit('frosted-chat-change', updated);
-    }
 
-    public getFrostedChat(): { enabled: boolean; blur: number; opacity: number } {
-        return { ...this.ext.getSettings().frostedChat };
-    }
 
     /**
      * Audiovisual Scene Snapshots
@@ -503,21 +523,20 @@ export class PublicAPI {
         return success;
     }
 
-    public saveCurrentScene(name: string): SceneSnapshot | null {
+    public saveCurrentScene(name: string): StageScene | null {
         const sceneManager = this.ext.getSceneManager();
         if (!sceneManager) return null;
         const settings = this.ext.getSettings();
-        const snapshot: SceneSnapshot = {
+        const snapshot: StageScene = {
             id: `scene_${Date.now()}`,
             name,
             mediaId: settings.activeMediaId || undefined,
             presetId: settings.activePresetId,
             filters: { ...settings.filters },
-            weather: { ...settings.weather },
+            effect: { ...settings.effect },
             visualizer: { ...settings.visualizer },
             parallax: { ...settings.parallax },
             ambientSound: { ...settings.ambientSound },
-            frostedChat: settings.frostedChat.enabled,
         };
 
         sceneManager.saveScene(snapshot);
@@ -527,7 +546,7 @@ export class PublicAPI {
         return snapshot;
     }
 
-    public getScenes(): Record<string, SceneSnapshot> {
+    public getScenes(): Record<string, StageScene> {
         return this.ext.getSceneManager()?.getAllScenes() ?? {};
     }
 
@@ -598,14 +617,13 @@ export class PublicAPI {
         return { added, updated, skipped };
     }
 
-    /**
-     * Quick cycle through weather types
-     */
-    public cycleWeather(): WeatherType {
-        const current = this.ext.getSettings().weather.type;
-        const nextIdx = (WEATHER_TYPES.indexOf(current) + 1) % WEATHER_TYPES.length;
-        const nextType = WEATHER_TYPES[nextIdx];
-        this.setWeather(nextType);
+    public cycleEffect(): EffectType {
+        const ids = defaultPresetCatalog.listEffectIds();
+        if (ids.length === 0) return 'off';
+        const current = this.ext.getSettings().effect.type;
+        const nextIdx = (ids.indexOf(current) + 1) % ids.length;
+        const nextType = ids[nextIdx];
+        this.setEffect(nextType);
         return nextType;
     }
 
@@ -623,7 +641,7 @@ export class PublicAPI {
             activePresetId: settings.activePresetId,
             filters: { ...settings.filters },
             isInteractive: settings.interactiveBackground,
-            weather: settings.weather.type,
+            effect: settings.effect.type,
             visualizerMode: settings.visualizer.mode,
             parallaxEnabled: settings.parallax.enabled,
             transitionEffect: settings.transitionEffect,
@@ -679,27 +697,18 @@ export class PublicAPI {
 
     // --- Discovery（发现接口：调用方特性检测用） ---
 
-    public getApiVersion(): { api: number; plugin: string } {
-        let pluginVersion = 'unknown';
-        try {
-            const manifest = (window as unknown as { manifest?: { version?: string } }).manifest;
-            if (manifest?.version) pluginVersion = manifest.version;
-        } catch {
-            // 独立页/harness 无 manifest——保持 unknown
-        }
-        return { api: API_VERSION, plugin: pluginVersion };
-    }
-
     public getCapabilities(): {
-        api: number;
         postMessageBridge: boolean;
         eventChannels: string[];
+        instantTriggers: string[];
+        providers: string[];
         categories: Record<string, string[]>;
     } {
         return {
-            api: API_VERSION,
             postMessageBridge: this.bridgeActive,
             eventChannels: ['bus', 'eventSource', 'customEvent'],
+            instantTriggers: ['global', 'slash', 'markup', 'customEvent'],
+            providers: this.ext.getStage().listProviders(),
             categories: getEndpointCategories(),
         };
     }

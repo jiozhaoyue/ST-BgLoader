@@ -1,4 +1,4 @@
-import { VisualFilters, MediaItem, TransitionType } from '../types';
+import { VisualFilters, MediaItem, TransitionId } from '../types';
 import { VideoRenderer } from '../renderers/VideoRenderer';
 import { IframeRenderer } from '../renderers/IframeRenderer';
 import { ImageRenderer } from '../renderers/ImageRenderer';
@@ -40,7 +40,7 @@ export class MediaMount {
     /** Notified when the mounted image/video fails to decode (corrupt bytes, 404, codec). */
     private renderErrorHandler: ((type: 'image' | 'video') => void) | null = null;
 
-    private transitionType: TransitionType = 'fade';
+    private transitionType: TransitionId = 'fade';
     private transitionDurationMs: number = 400;
 
     constructor(audioEngine: AudioEngine, onHostReady?: (container: HTMLElement) => void) {
@@ -48,7 +48,7 @@ export class MediaMount {
         this.onHostReady = onHostReady ?? null;
     }
 
-    public setTransition(type: TransitionType, durationMs: number = 400): void {
+    public setTransition(type: TransitionId, durationMs: number = 400): void {
         this.transitionType = type;
         this.transitionDurationMs = Math.max(100, Math.min(2000, durationMs));
     }

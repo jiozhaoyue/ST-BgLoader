@@ -1,4 +1,4 @@
-import { AmbientSoundOptions, AmbientSoundType } from '../types';
+import { AmbientSoundOptions, AmbientSoundId } from '../types';
 
 export class AmbientSoundGenerator {
     private ctx: AudioContext | null = null;
@@ -89,7 +89,7 @@ export class AmbientSoundGenerator {
         return { ...this.currentOptions };
     }
 
-    private start(type: AmbientSoundType): void {
+    private start(type: AmbientSoundId): void {
         this.stop();
         const ctx = this.initContext();
         if (!ctx || !this.gainNode) return;

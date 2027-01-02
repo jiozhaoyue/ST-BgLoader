@@ -13,16 +13,15 @@ import { PostMessageBridge } from './api/PostMessageBridge';
 import { AtmosphereFX } from './fx/AtmosphereFX';
 import { AudioVisualizer } from './visualizer/AudioVisualizer';
 import { ParallaxController } from './core/ParallaxController';
-import { TriggerManager } from './triggers/TriggerManager';
 import { AmbientSoundGenerator } from './audio/AmbientSoundGenerator';
-import { FrostedGlassController } from './ui/FrostedGlassController';
 import { SceneManager } from './core/SceneManager';
+import { Stage } from './core/Stage';
+import { InstantTriggerBridge } from './core/InstantTriggerBridge';
 import { AuthorityBridge } from './backend/AuthorityBridge';
 import { SettingsSync } from './backend/SettingsSync';
 import { ServerSettings } from './backend/ServerSettings';
 import { AgentBridge, AgentToolHost } from './backend/AgentBridge';
 import { mediaUrl as serverMediaUrl } from './backend/ServerOrigin';
-import { WeatherOptions, WeatherType } from './types';
 
 const SETTINGS_KEY = 'st_bgloader_settings';
 const SETTINGS_REV_KEY = 'st_bgloader_settings_rev';
@@ -43,12 +42,12 @@ export class STBgLoaderExtension {
     private atmosphereFX: AtmosphereFX;
     private audioVisualizer: AudioVisualizer;
     private parallaxController: ParallaxController;
-    private triggerManager: TriggerManager;
     private ambientSoundGenerator: AmbientSoundGenerator;
-    private frostedGlassController: FrostedGlassController;
     // Lazy: created in init() with real configuration. No speculative instance that init()
     // would replace.
     private sceneManager: SceneManager | null = null;
+    private stage: Stage;
+    private instantTriggerBridge: InstantTriggerBridge | null = null;
     private authorityBridge: AuthorityBridge = new AuthorityBridge();
     private settingsSync: SettingsSync | null = null;
     private agentBridge: AgentBridge | null = null;
@@ -63,9 +62,83 @@ export class STBgLoaderExtension {
         this.atmosphereFX = new AtmosphereFX();
         this.audioVisualizer = new AudioVisualizer();
         this.parallaxController = new ParallaxController();
-        this.triggerManager = new TriggerManager();
         this.ambientSoundGenerator = new AmbientSoundGenerator();
-        this.frostedGlassController = new FrostedGlassController();
+        this.stage = new Stage(undefined, undefined, undefined, {
+            onVisibilityChange: (visible) => this.publicApi.setBackgroundVisible(visible),
+            onInteractiveChange: (interactive) => this.publicApi.setInteractive(interactive),
+            onTransitionChange: (id, durationMs) => this.publicApi.setTransition(id, durationMs),
+            onAudioState: async (audio) => {
+                if (audio.bgmUrl) await this.publicApi.playBGM(audio.bgmUrl);
+                if (audio.ambient) this.publicApi.setAmbientSound(audio.ambient.type, audio.ambient.volume);
+                if (typeof audio.volume === 'number') this.publicApi.setVolume(audio.volume);
+                if (typeof audio.muted === 'boolean') this.publicApi.setMuted(audio.muted);
+                if (typeof audio.muffled === 'boolean') this.publicApi.setMuffled(audio.muffled);
+            },
+            onVisualizerState: (vis) => this.publicApi.setVisualizer({
+                mode: vis.mode,
+                color: vis.color ?? this.settings.visualizer.color,
+                sensitivity: vis.sensitivity ?? this.settings.visualizer.sensitivity,
+                params: vis.params,
+            }),
+        });
+        this.stage.registerProvider({
+            id: 'media',
+            label: '背景媒体',
+            mount: async (_id, spec) => {
+                if (spec.source) await this.publicApi.setBackground(spec.source);
+                if (spec.filters) this.publicApi.setFilters(spec.filters as Record<string, number>);
+            },
+            update: async (_id, patch) => {
+                if (patch.source) await this.publicApi.setBackground(patch.source);
+                if (patch.filters) this.publicApi.setFilters(patch.filters as Record<string, number>);
+            },
+            unmount: () => this.publicApi.clearBackground(),
+        });
+        this.stage.registerProvider({
+            id: 'fx',
+            label: '视觉特效',
+            mount: (_id, spec) => {
+                const params = (spec.params ?? {}) as Record<string, unknown>;
+                const fxType = typeof params.type === 'string' ? params.type : 'off';
+                this.publicApi.setEffect(fxType, params as Partial<BgLoaderSettings['effect']>);
+            },
+            update: (_id, patch) => {
+                const params = (patch.params ?? {}) as Record<string, unknown>;
+                const fxType = typeof params.type === 'string' ? params.type : this.settings.effect.type;
+                this.publicApi.setEffect(fxType, params as Partial<BgLoaderSettings['effect']>);
+            },
+            unmount: () => this.publicApi.setEffect('off'),
+        });
+        this.stage.registerProvider({
+            id: 'audio',
+            label: '音频与环境音',
+            mount: async (_id, spec) => {
+                if (spec.source) await this.publicApi.playBGM(spec.source);
+                const params = (spec.params ?? {}) as Record<string, unknown>;
+                if (typeof params.ambient === 'string') {
+                    this.publicApi.setAmbientSound(params.ambient, typeof params.volume === 'number' ? params.volume : undefined);
+                }
+            },
+            unmount: () => {
+                this.publicApi.stopBGM();
+                this.publicApi.setAmbientSound('off');
+            },
+        });
+        this.stage.registerProvider({
+            id: 'visualizer',
+            label: '音画联动可视化',
+            mount: (_id, spec) => {
+                const params = (spec.params ?? {}) as Record<string, unknown>;
+                const mode = typeof params.mode === 'string' ? params.mode : 'off';
+                this.publicApi.setVisualizer({
+                    mode,
+                    color: typeof params.color === 'string' ? params.color : this.settings.visualizer.color,
+                    sensitivity: typeof params.sensitivity === 'number' ? params.sensitivity : this.settings.visualizer.sensitivity,
+                    params,
+                });
+            },
+            unmount: () => this.publicApi.setVisualizer('off'),
+        });
         this.publicApi = new PublicAPI(this);
     }
 
@@ -77,10 +150,9 @@ export class STBgLoaderExtension {
     public getAtmosphereFX(): AtmosphereFX { return this.atmosphereFX; }
     public getAudioVisualizer(): AudioVisualizer { return this.audioVisualizer; }
     public getParallaxController(): ParallaxController { return this.parallaxController; }
-    public getTriggerManager(): TriggerManager { return this.triggerManager; }
     public getAmbientSoundGenerator(): AmbientSoundGenerator { return this.ambientSoundGenerator; }
-    public getFrostedGlassController(): FrostedGlassController { return this.frostedGlassController; }
     public getSceneManager(): SceneManager | null { return this.sceneManager; }
+    public getStage(): Stage { return this.stage; }
     public getAuthorityBridge(): AuthorityBridge { return this.authorityBridge; }
     public getServerSettings(): ServerSettings { return this.serverSettings; }
     public getAPI(): PublicAPI { return this.publicApi; }
@@ -177,11 +249,10 @@ export class STBgLoaderExtension {
         this.mountOverlaysIfHostReady();
 
         // Apply subsystem configurations
-        this.atmosphereFX.setWeather(this.settings.weather);
+        this.atmosphereFX.setEffect(this.settings.effect);
         this.audioVisualizer.setOptions(this.settings.visualizer);
         this.parallaxController.setOptions(this.settings.parallax);
         this.ambientSoundGenerator.setSound(this.settings.ambientSound);
-        this.frostedGlassController.setOptions(this.settings.frostedChat);
 
         // 4. Configure AudioEngine
         this.audioEngine.setUrlResolver((item) => this.cacheManager.getMediaBlobUrl(item));
@@ -212,28 +283,7 @@ export class STBgLoaderExtension {
             this.publicApi.emit('play-state-change', playing);
         });
 
-        // 6. Setup Smart Scene Triggers
-        this.triggerManager.setRules(this.settings.triggerRules || []);
-        this.triggerManager.setTriggerCallback(async (action, rule) => {
-            console.log(`[ST-BgLoader] Executing trigger rule: "${rule.name}"`);
-            if (action.mediaIdOrUrl) {
-                await this.publicApi.setBackground(action.mediaIdOrUrl);
-            }
-            if (action.bgmUrl) {
-                await this.publicApi.playBGM(action.bgmUrl);
-            }
-            if (action.weather) {
-                this.publicApi.setWeather(action.weather);
-            }
-            if (action.preset) {
-                this.publicApi.applyPreset(action.preset);
-            }
-            if (action.filters) {
-                this.publicApi.setFilters(action.filters);
-            }
-        });
-
-        // 7. Setup Scene Manager
+        // 6. Setup Scene Manager
         this.sceneManager = new SceneManager(this.settings.scenes || {}, async (scene) => {
             if (scene.mediaId) {
                 const item = await this.cacheManager.getMedia(scene.mediaId);
@@ -250,8 +300,8 @@ export class STBgLoaderExtension {
             if (scene.filters) {
                 this.publicApi.setFilters(scene.filters);
             }
-            if (scene.weather) {
-                this.publicApi.setWeather(scene.weather);
+            if (scene.effect) {
+                this.publicApi.setEffect(scene.effect);
             }
             if (scene.visualizer) {
                 this.publicApi.setVisualizer(scene.visualizer);
@@ -261,9 +311,6 @@ export class STBgLoaderExtension {
             }
             if (scene.ambientSound) {
                 this.publicApi.setAmbientSound(scene.ambientSound);
-            }
-            if (typeof scene.frostedChat === 'boolean') {
-                this.publicApi.setFrostedChat(scene.frostedChat);
             }
         });
 
@@ -299,9 +346,9 @@ export class STBgLoaderExtension {
             onPlaybackModeChanged: (mode) => {
                 this.audioEngine.setPlaybackMode(mode);
             },
-            onWeatherChanged: (weather) => {
-                this.atmosphereFX.setWeather(weather);
-                this.publicApi.emit('weather-change', weather);
+            onEffectChanged: (effect) => {
+                this.atmosphereFX.setEffect(effect);
+                this.publicApi.emit('effect-change', effect);
             },
             onVisualizerChanged: (vis) => {
                 this.audioVisualizer.setOptions(vis);
@@ -321,9 +368,6 @@ export class STBgLoaderExtension {
             },
             onAmbientSoundChanged: (options) => {
                 this.ambientSoundGenerator.setSound(options);
-            },
-            onFrostedChatChanged: (options) => {
-                this.frostedGlassController.setOptions(options);
             },
             onSceneApplied: (sceneId) => {
                 this.publicApi.applyScene(sceneId);
@@ -428,6 +472,8 @@ export class STBgLoaderExtension {
             this.postMessageBridge = new PostMessageBridge(this.publicApi);
             this.postMessageBridge.start();
             this.publicApi.setEventBroadcaster((event, args) => this.postMessageBridge?.broadcastEvent(event, args));
+            this.instantTriggerBridge = new InstantTriggerBridge(this.publicApi);
+            this.instantTriggerBridge.start();
         } catch (err) {
             console.warn('[ST-BgLoader] PostMessageBridge unavailable:', err);
         }
@@ -551,12 +597,10 @@ export class STBgLoaderExtension {
         // immediacy — both paths are idempotent).
         const autoAdvance = this.settings.bgmAutoAdvance;
         this.audioEngine.setAutoAdvance(autoAdvance.enabled, autoAdvance.intervalSec, autoAdvance.fadeMs);
-        this.atmosphereFX.setWeather(this.settings.weather);
+        this.atmosphereFX.setEffect(this.settings.effect);
         this.audioVisualizer.setOptions(this.settings.visualizer);
         this.parallaxController.setOptions(this.settings.parallax);
         this.ambientSoundGenerator.setSound(this.settings.ambientSound);
-        this.frostedGlassController.setOptions(this.settings.frostedChat);
-        this.triggerManager.setRules(this.settings.triggerRules || []);
         this.sceneManager?.setUserScenes(this.settings.scenes || {});
         this.nativeController?.setLevel(this.settings.nativeTakeover);
         this.syncAgentTools();
@@ -651,15 +695,12 @@ export class STBgLoaderExtension {
         return {
             setBackground: (target) => this.publicApi.setBackground(target),
             playBGM: (url) => this.publicApi.playBGM(url),
-            setWeather: (type, density) => {
-                this.publicApi.setWeather(
-                    type as WeatherType,
-                    density ? { density: density as WeatherOptions['density'] } : undefined,
-                );
-            },
+            playEffect: (typeOrSpec, params) => this.publicApi.playEffect(typeOrSpec, params),
+            applyStageState: (state) => this.publicApi.applyStageState(state),
             applyPreset: (presetId) => this.publicApi.applyPreset(presetId),
             setFilters: (filters) => this.publicApi.setFilters(filters),
             applyScene: (sceneId) => this.publicApi.applyScene(sceneId),
+            setAmbientSound: (type, volume) => this.publicApi.setAmbientSound(type, volume),
         };
     }
 
@@ -731,7 +772,6 @@ export class STBgLoaderExtension {
     private hookSillyTavernEvents(): void {
         const globalAny = window as any;
         if (globalAny.eventSource) {
-            this.triggerManager.bindSillyTavernEvents(globalAny.eventSource, globalAny.event_types);
 
             if (globalAny.event_types && globalAny.event_types.CHAT_CHANGED) {
                 globalAny.eventSource.on(globalAny.event_types.CHAT_CHANGED, async () => {

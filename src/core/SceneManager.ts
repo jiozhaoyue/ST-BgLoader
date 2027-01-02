@@ -1,39 +1,46 @@
-import { BUILTIN_SCENES, SceneSnapshot } from '../types';
+import type { StageScene } from '../types';
+import { defaultPresetCatalog, PresetCatalog } from './PresetCatalog';
 
 export class SceneManager {
-    private userScenes: Record<string, SceneSnapshot> = {};
-    private onApplySceneCallback?: (scene: SceneSnapshot) => void;
+    private userScenes: Record<string, StageScene> = {};
+    private onApplySceneCallback?: (scene: StageScene) => void;
+    private catalog: PresetCatalog;
 
-    constructor(userScenes: Record<string, SceneSnapshot> = {}, onApply?: (scene: SceneSnapshot) => void) {
+    constructor(
+        userScenes: Record<string, StageScene> = {},
+        onApply?: (scene: StageScene) => void,
+        catalog: PresetCatalog = defaultPresetCatalog,
+    ) {
         this.userScenes = { ...userScenes };
         this.onApplySceneCallback = onApply;
+        this.catalog = catalog;
     }
 
-    public setUserScenes(scenes: Record<string, SceneSnapshot>): void {
+    public setUserScenes(scenes: Record<string, StageScene>): void {
         this.userScenes = { ...scenes };
     }
 
-    public getAllScenes(): Record<string, SceneSnapshot> {
+    public getAllScenes(): Record<string, StageScene> {
         return {
-            ...BUILTIN_SCENES,
+            ...this.catalog.listStagePresets(),
             ...this.userScenes,
         };
     }
 
-    public getUserScenes(): Record<string, SceneSnapshot> {
+    public getUserScenes(): Record<string, StageScene> {
         return { ...this.userScenes };
     }
 
-    public getScene(id: string): SceneSnapshot | undefined {
+    public getScene(id: string): StageScene | undefined {
         return this.getAllScenes()[id];
     }
 
-    public saveScene(scene: SceneSnapshot): void {
+    public saveScene(scene: StageScene): void {
         this.userScenes[scene.id] = { ...scene, isBuiltin: false };
     }
 
     public deleteScene(id: string): boolean {
-        if (BUILTIN_SCENES[id]) {
+        if (this.catalog.hasBuiltinScene(id)) {
             console.warn(`[ST-BgLoader SceneManager] Cannot delete builtin scene "${id}"`);
             return false;
         }
@@ -52,8 +59,6 @@ export class SceneManager {
         }
 
         console.log(`[ST-BgLoader SceneManager] Applying scene: "${scene.name}"`);
-        // onApply may be async (media fetch + mount); a failure must surface as a tagged
-        // log, not an unhandled rejection, while applyScene itself stays synchronous.
         Promise.resolve(this.onApplySceneCallback?.(scene)).catch((err) => {
             console.error(`[ST-BgLoader SceneManager] Failed to apply scene "${scene.name}":`, err);
         });

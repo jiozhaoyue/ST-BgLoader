@@ -1,103 +1,19 @@
-const G = {
-  default: {
-    id: "default",
-    name: "默认",
-    filters: { blur: 0, brightness: 100, opacity: 100, saturate: 100 }
-  },
-  cinema_dark: {
-    id: "cinema_dark",
-    name: "影院",
-    filters: { blur: 3, brightness: 75, opacity: 90, saturate: 95 }
-  },
-  cyberpunk: {
-    id: "cyberpunk",
-    name: "赛博",
-    filters: { blur: 0, brightness: 110, opacity: 100, saturate: 160 }
-  },
-  vintage_sepia: {
-    id: "vintage_sepia",
-    name: "复古",
-    filters: { blur: 1, brightness: 90, opacity: 90, saturate: 70 }
-  },
-  dreamy_bloom: {
-    id: "dreamy_bloom",
-    name: "梦幻",
-    filters: { blur: 6, brightness: 125, opacity: 95, saturate: 115 }
-  },
-  monochrome: {
-    id: "monochrome",
-    name: "黑白",
-    filters: { blur: 0, brightness: 100, opacity: 100, saturate: 0 }
-  }
-}, F = ["off", "rain", "snow", "sakura", "cyber_motes", "scanlines"], dt = {
-  off: "关闭",
-  rain: "雨水",
-  snow: "飘雪",
-  sakura: "落樱",
-  cyber_motes: "微粒",
-  scanlines: "扫描线"
-};
-function ge(n) {
-  return typeof n == "object" && n !== null && !Array.isArray(n);
+function ue(r) {
+  return typeof r == "object" && r !== null && !Array.isArray(r);
 }
-function j(n) {
+function W(r) {
   const e = { ...ae };
-  if (!ge(n)) return e;
-  const t = n, i = ae, s = e;
+  if (!ue(r)) return e;
+  const t = r, i = ae, s = e;
   for (const a of Object.keys(i)) {
-    const r = t[a];
-    if (r === void 0) continue;
+    const n = t[a];
+    if (n === void 0) continue;
     const o = i[a];
-    s[a] = ge(o) && ge(r) ? { ...o, ...r } : r;
+    s[a] = ue(o) && ue(n) ? { ...o, ...n } : n;
   }
   return e;
 }
-const se = {
-  cyber_rain: {
-    id: "cyber_rain",
-    name: "雨夜",
-    presetId: "cyberpunk",
-    weather: { type: "rain", density: "high", speed: 1.3, opacity: 0.85, wind: 0.8 },
-    visualizer: { mode: "pulse", color: "#00f0ff", sensitivity: 1.2 },
-    parallax: { enabled: !0, intensity: 0.4 },
-    ambientSound: { type: "rain", volume: 0.5 },
-    frostedChat: !0,
-    isBuiltin: !0
-  },
-  cozy_fireplace: {
-    id: "cozy_fireplace",
-    name: "壁炉",
-    presetId: "vintage_sepia",
-    weather: { type: "cyber_motes", density: "low", speed: 0.8, opacity: 0.6, wind: 0.2 },
-    visualizer: { mode: "off", color: "#ffaa44", sensitivity: 1 },
-    parallax: { enabled: !1, intensity: 0.2 },
-    ambientSound: { type: "fire", volume: 0.6 },
-    frostedChat: !0,
-    isBuiltin: !0
-  },
-  sakura_shrine: {
-    id: "sakura_shrine",
-    name: "落樱",
-    presetId: "dreamy_bloom",
-    weather: { type: "sakura", density: "high", speed: 1, opacity: 0.8, wind: 0.6 },
-    visualizer: { mode: "off", color: "#ffb7c5", sensitivity: 1 },
-    parallax: { enabled: !0, intensity: 0.3 },
-    ambientSound: { type: "wind", volume: 0.4 },
-    frostedChat: !0,
-    isBuiltin: !0
-  },
-  winter_cabin: {
-    id: "winter_cabin",
-    name: "木屋",
-    presetId: "cinema_dark",
-    weather: { type: "snow", density: "high", speed: 1.1, opacity: 0.85, wind: 0.4 },
-    visualizer: { mode: "off", color: "#ffffff", sensitivity: 1 },
-    parallax: { enabled: !0, intensity: 0.3 },
-    ambientSound: { type: "wind", volume: 0.5 },
-    frostedChat: !0,
-    isBuiltin: !0
-  }
-}, ae = {
+const ae = {
   enabled: !0,
   activeMediaId: null,
   volume: 0.8,
@@ -110,8 +26,6 @@ const se = {
     saturate: 100
   },
   activePresetId: "default",
-  // mergeSettings 只拷贝此表出现过的键：activeSceneId 一度缺席，导致会话内
-  // applyScene 记录的当前场景在重启/远端收敛/importSettings 时被静默丢弃。
   activeSceneId: void 0,
   userPresets: {},
   interactiveBackground: !1,
@@ -123,8 +37,7 @@ const se = {
   cacheQuotaMB: 1024,
   lruAutoClean: !0,
   nativeTakeover: "all",
-  // Subsystem Defaults
-  weather: {
+  effect: {
     type: "off",
     density: "medium",
     speed: 1,
@@ -143,15 +56,9 @@ const se = {
   transitionEffect: "fade",
   transitionDurationMs: 400,
   muffleBGM: !1,
-  triggerRules: [],
   ambientSound: {
     type: "off",
     volume: 0.5
-  },
-  frostedChat: {
-    enabled: !1,
-    blur: 10,
-    opacity: 75
   },
   scenes: {},
   agentToolsEnabled: !1,
@@ -160,24 +67,24 @@ const se = {
     typeFilter: "all"
   }
 };
-function P(n, e = "") {
-  const t = n.split(".").pop()?.toLowerCase().split("?")[0] || "";
+function R(r, e = "") {
+  const t = r.split(".").pop()?.toLowerCase().split("?")[0] || "";
   return ["mp4", "webm", "mov", "m4v", "ogv"].includes(t) || e.startsWith("video/") ? "video" : ["mp3", "wav", "ogg", "flac", "aac", "m4a"].includes(t) || e.startsWith("audio/") ? "audio" : t === "html" || t === "htm" ? "html" : t === "svg" ? "svg" : "image";
 }
-const ht = [
+const ct = [
   "contextApi",
   "requestHeaders",
   "genericPopup",
   "nativeBackgroundDrawer",
   "extensionsSettings"
-], ut = {
+], dt = {
   contextApi: () => typeof window?.SillyTavern?.getContext == "function",
   requestHeaders: () => typeof window?.SillyTavern?.getContext?.()?.getRequestHeaders == "function",
-  genericPopup: (n) => typeof n.getContext()?.callGenericPopup == "function",
+  genericPopup: (r) => typeof r.getContext()?.callGenericPopup == "function",
   nativeBackgroundDrawer: () => !!document.querySelector("#Backgrounds"),
   extensionsSettings: () => !!document.querySelector("#extensions_settings")
 };
-class w {
+class E {
   static instance = null;
   hostType;
   capabilities;
@@ -185,7 +92,7 @@ class w {
     this.hostType = this.detectHostType(), this.capabilities = this.detectCapabilities();
   }
   static getInstance() {
-    return w.instance || (w.instance = new w()), w.instance;
+    return E.instance || (E.instance = new E()), E.instance;
   }
   detectHostType() {
     return typeof window > "u" ? "generic" : window.__TAURI__ || window.__TAURI_METADATA__ || window.__TAURI_INVOKE__ || navigator.userAgent.toLowerCase().includes("tauri") ? "tauritavern" : window.PureTavern || document.title.toLowerCase().includes("puretavern") || document.querySelector('meta[name="puretavern"]') ? "puretavern" : window.Luker || document.title.toLowerCase().includes("luker") || document.querySelector('meta[name="luker"]') ? "luker" : window.SillyTavern ? "sillytavern" : "generic";
@@ -196,10 +103,10 @@ class w {
    */
   detectCapabilities() {
     const e = {};
-    for (const t of ht) {
+    for (const t of ct) {
       let i = !1;
       try {
-        i = ut[t](this) === !0;
+        i = dt[t](this) === !0;
       } catch {
         i = !1;
       }
@@ -333,39 +240,39 @@ class w {
     return window.prompt(e);
   }
 }
-const Le = "st-bg-loader-manifest.json", X = 1;
-function R(n) {
-  return `backgrounds/${encodeURIComponent(n)}`;
+const Le = "st-bg-loader-manifest.json", Q = 1;
+function O(r) {
+  return `backgrounds/${encodeURIComponent(r)}`;
 }
-const gt = /* @__PURE__ */ new Set(["favicon.ico"]);
-function pe(n) {
-  return !!n && gt.has(n.toLowerCase());
+const ht = /* @__PURE__ */ new Set(["favicon.ico"]);
+function ge(r) {
+  return !!r && ht.has(r.toLowerCase());
 }
 function U() {
-  return w.getInstance().getRequestHeaders({ omitContentType: !0 });
+  return E.getInstance().getRequestHeaders({ omitContentType: !0 });
 }
-async function pt(n) {
+async function ut(r) {
   try {
-    const e = await B(`${R(n)}?t=${Date.now()}`, { cache: "no-store" });
+    const e = await L(`${O(r)}?t=${Date.now()}`, { cache: "no-store" });
     return e.ok ? JSON.parse(await e.text()) : null;
   } catch (e) {
-    return console.warn(`[ST-BgLoader] Server document "${n}" is missing or unreadable:`, e), null;
+    return console.warn(`[ST-BgLoader] Server document "${r}" is missing or unreadable:`, e), null;
   }
 }
-async function ft(n, e) {
+async function gt(r, e) {
   const t = new Blob([JSON.stringify(e, null, 2)], { type: "application/json" }), i = new FormData();
-  i.append("avatar", new File([t], n, { type: "application/json" }));
-  const s = await B("/api/backgrounds/upload", { method: "POST", headers: U(), body: i });
+  i.append("avatar", new File([t], r, { type: "application/json" }));
+  const s = await L("/api/backgrounds/upload", { method: "POST", headers: U(), body: i });
   if (!s.ok)
-    throw new Error(`Server upload failed for "${n}": HTTP ${s.status}`);
+    throw new Error(`Server upload failed for "${r}": HTTP ${s.status}`);
 }
-const mt = 6e4, yt = 3e4;
-function B(n, e) {
-  const t = e?.signal ?? AbortSignal.timeout(yt);
-  return fetch(n, { ...e, signal: t });
+const pt = 6e4, ft = 3e4;
+function L(r, e) {
+  const t = e?.signal ?? AbortSignal.timeout(ft);
+  return fetch(r, { ...e, signal: t });
 }
-class Se {
-  manifest = { version: X, items: [] };
+class we {
+  manifest = { version: Q, items: [] };
   // Serializes manifest writes: manifest mutations are synchronous on this single
   // instance, so queueing uploads guarantees the last write carries the newest state
   // and prevents redundant parallel POSTs (two rapid putMedia calls).
@@ -378,19 +285,19 @@ class Se {
   static CATALOG_TTL_MS = 2e3;
   async init() {
     try {
-      const e = await B(`${R(Le)}?t=${Date.now()}`, { cache: "no-store" });
+      const e = await L(`${O(Le)}?t=${Date.now()}`, { cache: "no-store" });
       if (e.ok) {
         const t = JSON.parse(await e.text());
-        t && Array.isArray(t.items) && (this.manifest = { version: X, items: t.items });
+        t && Array.isArray(t.items) && (this.manifest = { version: Q, items: t.items });
       }
     } catch (e) {
-      console.warn("[ST-BgLoader] No server media manifest yet, starting a fresh one:", e), this.manifest = { version: X, items: [] };
+      console.warn("[ST-BgLoader] No server media manifest yet, starting a fresh one:", e), this.manifest = { version: Q, items: [] };
     }
     console.log(`[ST-BgLoader] Server media library ready: ${this.manifest.items.length} cataloged entries.`);
   }
   async listCatalog() {
     const e = this.catalogCache;
-    if (e && Date.now() - e.at < Se.CATALOG_TTL_MS)
+    if (e && Date.now() - e.at < we.CATALOG_TTL_MS)
       return [...e.items];
     const t = await this.fetchCatalog();
     return this.catalogCache = { items: t, at: Date.now() }, [...t];
@@ -402,7 +309,7 @@ class Se {
   async fetchCatalog() {
     const e = /* @__PURE__ */ new Map();
     try {
-      const t = await B("/api/backgrounds/all", {
+      const t = await L("/api/backgrounds/all", {
         method: "POST",
         headers: { ...U(), "Content-Type": "application/json" },
         body: "{}"
@@ -410,15 +317,15 @@ class Se {
       if (t.ok) {
         const i = await t.json();
         for (const s of i.images ?? []) {
-          if (pe(s.filename)) continue;
-          const a = P(s.filename);
+          if (ge(s.filename)) continue;
+          const a = R(s.filename);
           e.set(s.filename, {
             id: "native_" + s.filename,
             name: s.filename,
             type: a,
             source: "server",
-            url: R(s.filename),
-            cacheKey: R(s.filename),
+            url: O(s.filename),
+            cacheKey: O(s.filename),
             size: 0,
             mimeType: ve(s.filename, a),
             addedTimestamp: 0,
@@ -432,7 +339,7 @@ class Se {
     }
     for (const t of this.manifest.items)
       if (t.filename) {
-        if (pe(t.filename)) continue;
+        if (ge(t.filename)) continue;
         e.set(t.filename, this.manifestToItem(t));
       } else t.remoteUrl && e.set(t.id, {
         id: t.id,
@@ -451,12 +358,12 @@ class Se {
   }
   async getCatalogItem(e) {
     const t = this.manifest.items.find((s) => s.id === e);
-    return t ? pe(t.filename) ? null : this.manifestToItem(t) : (await this.listCatalog()).find((s) => s.id === e) ?? null;
+    return t ? ge(t.filename) ? null : this.manifestToItem(t) : (await this.listCatalog()).find((s) => s.id === e) ?? null;
   }
   async putMedia(e) {
     const t = "bg_" + Date.now() + "_" + Math.random().toString(36).substring(2, 9), i = e.blob.type || ve(e.name, e.type);
     if (e.source === "url" && e.blob.size === 0 && e.remoteUrl) {
-      const r = {
+      const n = {
         id: t,
         filename: null,
         type: e.type,
@@ -468,7 +375,7 @@ class Se {
         lastUsedTimestamp: Date.now(),
         hasAudio: e.type === "video" || e.type === "audio"
       };
-      return this.manifest.items.push(r), await this.saveManifest(), this.invalidateCatalog(), {
+      return this.manifest.items.push(n), await this.saveManifest(), this.invalidateCatalog(), {
         id: t,
         name: e.name,
         type: e.type,
@@ -477,9 +384,9 @@ class Se {
         cacheKey: t,
         size: 0,
         mimeType: i,
-        addedTimestamp: r.addedTimestamp,
-        lastUsedTimestamp: r.lastUsedTimestamp,
-        hasAudio: r.hasAudio
+        addedTimestamp: n.addedTimestamp,
+        lastUsedTimestamp: n.lastUsedTimestamp,
+        hasAudio: n.hasAudio
       };
     }
     const s = await this.uploadFile(e.name, e.blob, i), a = {
@@ -494,7 +401,7 @@ class Se {
       lastUsedTimestamp: Date.now(),
       hasAudio: e.type === "video" || e.type === "audio"
     };
-    return this.manifest.items = this.manifest.items.filter((r) => r.filename !== s), this.manifest.items.push(a), await this.saveManifest(), this.invalidateCatalog(), this.manifestToItem(a);
+    return this.manifest.items = this.manifest.items.filter((n) => n.filename !== s), this.manifest.items.push(a), await this.saveManifest(), this.invalidateCatalog(), this.manifestToItem(a);
   }
   async deleteMedia(e) {
     let i = this.manifest.items.find((a) => a.id === e)?.filename ?? null;
@@ -506,7 +413,7 @@ class Se {
       this.manifest.items = this.manifest.items.filter((a) => a.id !== e), await this.saveManifest(), this.invalidateCatalog();
       return;
     }
-    const s = await B("/api/backgrounds/delete", {
+    const s = await L("/api/backgrounds/delete", {
       method: "POST",
       headers: { ...U(), "Content-Type": "application/json" },
       body: JSON.stringify({ bg: i })
@@ -517,11 +424,11 @@ class Se {
   }
   async readMedia(e) {
     if (!e.url) return null;
-    const t = await B(e.url, { cache: "no-store" });
+    const t = await L(e.url, { cache: "no-store" });
     return t.ok ? t.blob() : null;
   }
   async findByUrl(e) {
-    const t = this.manifest.items.find((s) => s.remoteUrl === e || R(s.filename ?? "") === e);
+    const t = this.manifest.items.find((s) => s.remoteUrl === e || O(s.filename ?? "") === e);
     return t ? this.manifestToItem(t) : (await this.listCatalog()).find((s) => s.url === e || s.cacheKey === e) ?? null;
   }
   /** Fetches the raw bytes of a URL (direct first; used before storing server-side). */
@@ -531,28 +438,28 @@ class Se {
       t = new URL(e, window.location.href);
     } catch {
     }
-    const i = !!t && t.origin !== window.location.origin, s = await B(e, i ? { signal: AbortSignal.timeout(mt) } : void 0);
+    const i = !!t && t.origin !== window.location.origin, s = await L(e, i ? { signal: AbortSignal.timeout(pt) } : void 0);
     if (!s.ok)
       throw new Error(`Failed to fetch media from ${e}: ${s.status} ${s.statusText}`);
     return s.blob();
   }
   async uploadFile(e, t, i) {
-    let s = bt(e || "media");
+    let s = mt(e || "media");
     if (await this.filenameExists(s)) {
-      const o = s.lastIndexOf("."), c = o > 0 ? s.slice(0, o) : s, h = o > 0 ? s.slice(o) : "";
-      s = `${c}_${Date.now()}${h}`;
+      const o = s.lastIndexOf("."), d = o > 0 ? s.slice(0, o) : s, h = o > 0 ? s.slice(o) : "";
+      s = `${d}_${Date.now()}${h}`;
     }
     const a = new FormData();
     a.append("avatar", new File([t], s, { type: i }));
-    const r = await B("/api/backgrounds/upload", { method: "POST", headers: U(), body: a });
-    if (!r.ok)
-      throw new Error(`Server upload failed: HTTP ${r.status}`);
-    return (await r.text()).trim() || s;
+    const n = await L("/api/backgrounds/upload", { method: "POST", headers: U(), body: a });
+    if (!n.ok)
+      throw new Error(`Server upload failed: HTTP ${n.status}`);
+    return (await n.text()).trim() || s;
   }
   async filenameExists(e) {
     if (this.manifest.items.some((t) => t.filename === e)) return !0;
     try {
-      const t = await B("/api/backgrounds/all", {
+      const t = await L("/api/backgrounds/all", {
         method: "POST",
         headers: { ...U(), "Content-Type": "application/json" },
         body: "{}"
@@ -568,12 +475,12 @@ class Se {
     return this.saveQueue = this.saveQueue.then(e, e), this.saveQueue;
   }
   async doSaveManifest() {
-    this.manifest.version = X;
+    this.manifest.version = Q;
     const e = new Blob([JSON.stringify(this.manifest, null, 2)], { type: "application/json" });
     try {
       const t = new FormData();
       t.append("avatar", new File([e], Le, { type: "application/json" }));
-      const i = await B("/api/backgrounds/upload", { method: "POST", headers: U(), body: t });
+      const i = await L("/api/backgrounds/upload", { method: "POST", headers: U(), body: t });
       if (!i.ok)
         throw new Error(`HTTP ${i.status}`);
     } catch (t) {
@@ -581,14 +488,14 @@ class Se {
     }
   }
   manifestToItem(e) {
-    const t = e.source === "url" && e.remoteUrl ? e.remoteUrl : e.filename ? R(e.filename) : e.remoteUrl ?? "";
+    const t = e.source === "url" && e.remoteUrl ? e.remoteUrl : e.filename ? O(e.filename) : e.remoteUrl ?? "";
     return {
       id: e.id,
       name: e.filename || e.remoteUrl || e.id,
       type: e.type,
       source: e.source === "url" ? "url" : "server",
       url: t,
-      cacheKey: e.filename ? R(e.filename) : e.id,
+      cacheKey: e.filename ? O(e.filename) : e.id,
       size: e.size,
       mimeType: e.mimeType,
       addedTimestamp: e.addedTimestamp,
@@ -597,8 +504,8 @@ class Se {
     };
   }
 }
-function ve(n, e) {
-  switch (n.split(".").pop()?.toLowerCase()) {
+function ve(r, e) {
+  switch (r.split(".").pop()?.toLowerCase()) {
     case "mp4":
       return "video/mp4";
     case "webm":
@@ -628,19 +535,19 @@ function ve(n, e) {
       return e === "video" ? "video/mp4" : e === "audio" ? "audio/mpeg" : e === "svg" ? "image/svg+xml" : e === "html" ? "text/html" : "image/png";
   }
 }
-function bt(n) {
-  return (n || "media").replace(/[^\p{L}\p{N}._ -]/gu, "_");
+function mt(r) {
+  return (r || "media").replace(/[^\p{L}\p{N}._ -]/gu, "_");
 }
-const V = "st-bgloader-main";
-function et(n) {
-  if (n && typeof n == "object" && n.name === "AuthorityPermissionError") return !0;
-  const e = n instanceof Error ? n.message : String(n);
+const H = "st-bgloader-main";
+function Ze(r) {
+  if (r && typeof r == "object" && r.name === "AuthorityPermissionError") return !0;
+  const e = r instanceof Error ? r.message : String(r);
   return /permission|denied|forbidden|封锁/i.test(e);
 }
-const vt = "extension:third-party/ST-BgLoader", Pe = "st_bgloader_cloud_notice_v1";
+const yt = "extension:third-party/ST-BgLoader", Pe = "st_bgloader_cloud_notice_v1";
 class ne {
   static EXTENSION_ID = "third-party/ST-BgLoader";
-  static CHANNEL = vt;
+  static CHANNEL = yt;
   client = null;
   caps = {
     available: !1,
@@ -710,7 +617,7 @@ class ne {
           events: { channels: [ne.CHANNEL] },
           // Undeclared resources hit the declaration gate (hard 'blocked') even when an
           // admin would grant them — declare exactly the one browser instance we register.
-          agent: { browser: [V] }
+          agent: { browser: [H] }
         }
       }), this.caps = {
         available: !0,
@@ -720,7 +627,7 @@ class ne {
         agentToolsState: "unknown"
       }, console.log("[ST-BgLoader] Authority backend connected:", this.client.getSession()), this.caps) : this.degrade("sdk-missing", "未检测到 Authority 后端，媒体库运行于本地模式（仅当前浏览器）");
     } catch (e) {
-      const t = e instanceof Error ? e.message : String(e), i = et(e);
+      const t = e instanceof Error ? e.message : String(e), i = Ze(e);
       return console.warn("[ST-BgLoader] Authority unavailable, falling back to local mode:", t), this.client = null, this.degrade(
         i ? "permission-denied" : "init-failed",
         i ? "Authority 权限被拒绝，媒体库运行于本地模式" : "Authority 连接失败，媒体库运行于本地模式"
@@ -748,18 +655,18 @@ class ne {
     }
   }
 }
-function _t(n) {
-  const e = atob(n), t = new ArrayBuffer(e.length), i = new Uint8Array(t);
+function bt(r) {
+  const e = atob(r), t = new ArrayBuffer(e.length), i = new Uint8Array(t);
   for (let s = 0; s < e.length; s++)
     i[s] = e.charCodeAt(s);
   return i;
 }
-class wt {
+class vt {
   constructor(e) {
     this.bridge = e;
   }
   async import(e) {
-    const t = St(e);
+    const t = _t(e);
     if (!t)
       throw new Error(`Cannot import from invalid URL: ${e}`);
     if (!await this.bridge.ensureHttpAllowed(t))
@@ -770,19 +677,19 @@ class wt {
     const s = await i.http.fetch({ url: e, method: "GET" });
     if (!s.ok)
       throw new Error(`Server fetch failed with HTTP ${s.status} for ${e}`);
-    const a = _t(s.body);
+    const a = bt(s.body);
     return new Blob([a], { type: s.contentType || "application/octet-stream" });
   }
 }
-function St(n) {
+function _t(r) {
   try {
-    return new URL(n).hostname;
+    return new URL(r).hostname;
   } catch {
     return null;
   }
 }
-const fe = "st-bg-cache-v1", Et = "st_bg_cache_index", I = "entries";
-class Tt {
+const pe = "st-bg-cache-v1", St = "st_bg_cache_index", B = "entries";
+class wt {
   origin;
   remoteImporter = null;
   l1 = null;
@@ -798,10 +705,10 @@ class Tt {
   // that makes a decision from it (cleanLRU) re-reads it first.
   indexMirror = null;
   constructor() {
-    this.origin = new Se();
+    this.origin = new we();
   }
   async init(e) {
-    "caches" in window && (this.l1 = await caches.open(fe)), await this.openIndex(), e && (await e.detectAndInit()).available && e.getClient() && (this.remoteImporter = new wt(e)), await this.origin.init(), console.log("[ST-BgLoader] Media library source of truth: server backgrounds/ directory (browser keeps cache only).");
+    "caches" in window && (this.l1 = await caches.open(pe)), await this.openIndex(), e && (await e.detectAndInit()).available && e.getClient() && (this.remoteImporter = new vt(e)), await this.origin.init(), console.log("[ST-BgLoader] Media library source of truth: server backgrounds/ directory (browser keeps cache only).");
   }
   async listMedia() {
     return this.origin.listCatalog();
@@ -810,10 +717,10 @@ class Tt {
     return this.origin.getCatalogItem(e);
   }
   async saveMedia(e, t, i, s, a) {
-    let r = typeof e == "string" ? new Blob([e], { type: i === "svg" ? "image/svg+xml" : "text/html" }) : e;
-    s === "url" && r.size === 0 && a && (r = await this.fetchForStorage(a).catch(() => new Blob([])));
-    const o = await this.origin.putMedia({ blob: r, name: t, type: i, source: s, remoteUrl: a });
-    return await this.backfillCache(o, r), o;
+    let n = typeof e == "string" ? new Blob([e], { type: i === "svg" ? "image/svg+xml" : "text/html" }) : e;
+    s === "url" && n.size === 0 && a && (n = await this.fetchForStorage(a).catch(() => new Blob([])));
+    const o = await this.origin.putMedia({ blob: n, name: t, type: i, source: s, remoteUrl: a });
+    return await this.backfillCache(o, n), o;
   }
   /** In-flight URL resolutions per media id: concurrent callers share one result instead of
    *  each creating an objectURL only for all but the last to leak (map keeps one entry). */
@@ -868,17 +775,17 @@ class Tt {
   async clearAll() {
     for (const e of this.objectUrls.values())
       URL.revokeObjectURL(e.url);
-    this.objectUrls.clear(), "caches" in window && (await caches.delete(fe), this.l1 = await caches.open(fe)), await this.indexClear();
+    this.objectUrls.clear(), "caches" in window && (await caches.delete(pe), this.l1 = await caches.open(pe)), await this.indexClear();
   }
   async preloadUrl(e, t) {
     const i = await this.origin.findByUrl(e);
     if (i)
       return { item: i, isNew: !1 };
-    const s = e.split("/").pop()?.split("?")[0] || "preloaded_media", a = t || this.detectMediaType(s), r = await this.fetchForStorage(e), o = await this.origin.putMedia({ blob: r, name: s, type: a, source: "url", remoteUrl: e });
-    return await this.backfillCache(o, r), { item: o, isNew: !0 };
+    const s = e.split("/").pop()?.split("?")[0] || "preloaded_media", a = t || this.detectMediaType(s), n = await this.fetchForStorage(e), o = await this.origin.putMedia({ blob: n, name: s, type: a, source: "url", remoteUrl: e });
+    return await this.backfillCache(o, n), { item: o, isNew: !0 };
   }
   detectMediaType(e) {
-    return P(e);
+    return R(e);
   }
   getMimeType(e, t) {
     return ve(e, t);
@@ -931,10 +838,10 @@ class Tt {
   }
   async openIndex() {
     this.indexDb = await new Promise((e, t) => {
-      const i = indexedDB.open(Et, 1);
+      const i = indexedDB.open(St, 1);
       i.onupgradeneeded = (s) => {
         const a = s.target.result;
-        a.objectStoreNames.contains(I) || a.createObjectStore(I, { keyPath: "cacheKey" });
+        a.objectStoreNames.contains(B) || a.createObjectStore(B, { keyPath: "cacheKey" });
       }, i.onsuccess = () => e(i.result), i.onerror = () => t(i.error);
     });
   }
@@ -949,31 +856,31 @@ class Tt {
   }
   async indexReadAll() {
     return this.indexDb || await this.openIndex(), new Promise((e, t) => {
-      const s = this.indexDb.transaction(I, "readonly").objectStore(I).getAll();
+      const s = this.indexDb.transaction(B, "readonly").objectStore(B).getAll();
       s.onsuccess = () => e(s.result || []), s.onerror = () => t(s.error);
     });
   }
   async indexPut(e) {
     this.indexDb || await this.openIndex(), await new Promise((t, i) => {
-      const a = this.indexDb.transaction(I, "readwrite").objectStore(I).put(e);
+      const a = this.indexDb.transaction(B, "readwrite").objectStore(B).put(e);
       a.onsuccess = () => t(), a.onerror = () => i(a.error);
     }), this.indexMirror?.set(e.cacheKey, { ...e });
   }
   async indexDelete(e) {
     this.indexDb || await this.openIndex(), await new Promise((t, i) => {
-      const a = this.indexDb.transaction(I, "readwrite").objectStore(I).delete(e);
+      const a = this.indexDb.transaction(B, "readwrite").objectStore(B).delete(e);
       a.onsuccess = () => t(), a.onerror = () => i(a.error);
     }), this.indexMirror?.delete(e);
   }
   async indexClear() {
     this.indexDb || await this.openIndex(), await new Promise((e, t) => {
-      const s = this.indexDb.transaction(I, "readwrite").objectStore(I).clear();
+      const s = this.indexDb.transaction(B, "readwrite").objectStore(B).clear();
       s.onsuccess = () => e(), s.onerror = () => t(s.error);
     }), this.indexMirror = /* @__PURE__ */ new Map();
   }
 }
-const Mt = 1e4;
-class kt {
+const Et = 1e4;
+class Mt {
   audioElement = null;
   attachedVideo = null;
   volume = 0.8;
@@ -1178,7 +1085,7 @@ class kt {
     this.playlist = e, this.errorSkipBudget = Math.max(this.errorSkipBudget, this.playlist.length);
     const i = this.getCurrentTrack(), s = this.currentIndex >= 0 && i ? i.id : null;
     if (s) {
-      const a = this.playlist.findIndex((r) => r.id === s);
+      const a = this.playlist.findIndex((n) => n.id === s);
       this.currentIndex = a !== -1 ? a : this.playlist.length > 0 ? 0 : -1;
     } else this.currentIndex >= this.playlist.length && (this.currentIndex = this.playlist.length > 0 ? 0 : -1);
     this.armAutoAdvance(), this.playlist.length > 0 && this.currentIndex === -1 && (this.currentIndex = 0, t && this.playCurrentTrack());
@@ -1250,7 +1157,7 @@ class kt {
             console.warn("[ST-BgLoader AudioEngine] Autoplay was prevented by browser policy:", s);
           }),
           new Promise((s) => {
-            i = window.setTimeout(s, Mt);
+            i = window.setTimeout(s, Et);
           })
         ]).finally(() => {
           window.clearTimeout(i), this.armAutoAdvance();
@@ -1265,8 +1172,8 @@ class kt {
     const i = performance.now(), s = Math.max(0, Math.min(1, e));
     this.audioElement && (this.audioElement.muted = !1, this.audioElement.volume = 0), this.attachedVideo && (this.attachedVideo.muted = !1, this.attachedVideo.volume = 0);
     const a = () => {
-      const r = performance.now() - i, o = Math.min(1, r / t), c = s * o;
-      this.audioElement && (this.audioElement.volume = c), this.attachedVideo && (this.attachedVideo.volume = c), o < 1 ? this.fadeTimer = window.setTimeout(a, 16) : this.applyVolume();
+      const n = performance.now() - i, o = Math.min(1, n / t), d = s * o;
+      this.audioElement && (this.audioElement.volume = d), this.attachedVideo && (this.attachedVideo.volume = d), o < 1 ? this.fadeTimer = window.setTimeout(a, 16) : this.applyVolume();
     };
     this.fadeTimer = window.setTimeout(a, 16);
   }
@@ -1277,8 +1184,8 @@ class kt {
       return;
     }
     const t = this.audioElement.volume, i = performance.now(), s = () => {
-      const a = performance.now() - i, r = Math.min(1, a / e);
-      this.audioElement && (this.audioElement.volume = t * (1 - r)), r < 1 ? this.fadeTimer = window.setTimeout(s, 16) : this.audioElement && (this.audioElement.pause(), this.audioElement.currentTime = 0, this.applyVolume());
+      const a = performance.now() - i, n = Math.min(1, a / e);
+      this.audioElement && (this.audioElement.volume = t * (1 - n)), n < 1 ? this.fadeTimer = window.setTimeout(s, 16) : this.audioElement && (this.audioElement.pause(), this.audioElement.currentTime = 0, this.applyVolume());
     };
     this.clearFade(), this.fadeTimer = window.setTimeout(s, 16);
   }
@@ -1299,7 +1206,7 @@ class kt {
     }), this.audioContext = null), this.attachedVideo = null, this.playlist = [];
   }
 }
-const At = 15e3;
+const Tt = 15e3;
 class Re {
   videoElement = null;
   container;
@@ -1316,11 +1223,11 @@ class Re {
     const i = document.createElement("video");
     return i.className = "st-bg-video-element", i.src = e, i.loop = !0, i.playsInline = !0, i.autoplay = !0, this.applyFitting(i, t), i.style.position = "absolute", i.style.top = "0", i.style.left = "0", i.style.width = "100%", i.style.height = "100%", i.style.pointerEvents = "none", i.style.transform = "translateZ(0)", i.style.willChange = "transform", i.style.opacity = "0", i.style.transition = "opacity 400ms ease-in-out", this.container.appendChild(i), this.videoElement = i, this.audioEngine.attachVideo(i), new Promise((s) => {
       let a = !1;
-      const r = (l) => {
+      const n = (l) => {
         console.error("[ST-BgLoader] Error loading video:", l), this.onError?.(), o();
       }, o = () => {
-        a || (a = !0, window.clearTimeout(c), this.pendingSettle = null, i.removeEventListener("canplay", h), i.removeEventListener("error", r), s(i));
-      }, c = window.setTimeout(o, At);
+        a || (a = !0, window.clearTimeout(d), this.pendingSettle = null, i.removeEventListener("canplay", h), i.removeEventListener("error", n), s(i));
+      }, d = window.setTimeout(o, Tt);
       this.pendingSettle = o;
       const h = async () => {
         try {
@@ -1330,7 +1237,7 @@ class Re {
         }
         i.style.opacity = "1", o();
       };
-      i.addEventListener("canplay", h), i.addEventListener("error", r);
+      i.addEventListener("canplay", h), i.addEventListener("error", n);
     });
   }
   applyFitting(e, t) {
@@ -1357,7 +1264,7 @@ class Re {
     }
   }
 }
-const xt = 8e3;
+const At = 8e3;
 class Oe {
   iframeElement = null;
   container;
@@ -1370,11 +1277,11 @@ class Oe {
     const i = document.createElement("iframe");
     return i.className = "st-bg-iframe-element", i.setAttribute("sandbox", "allow-scripts allow-same-origin"), i.style.position = "absolute", i.style.top = "0", i.style.left = "0", i.style.width = "100%", i.style.height = "100%", i.style.border = "none", i.style.opacity = "0", i.style.pointerEvents = "auto", i.style.transition = "opacity 400ms ease-in-out", this.container.appendChild(i), this.iframeElement = i, new Promise((s) => {
       let a = !1;
-      const r = () => {
+      const n = () => {
         a || (a = !0, window.clearTimeout(o), this.pendingSettle = null, s(i));
-      }, o = window.setTimeout(r, xt);
-      this.pendingSettle = r, i.onload = () => {
-        i.style.opacity = "1", r();
+      }, o = window.setTimeout(n, At);
+      this.pendingSettle = n, i.onload = () => {
+        i.style.opacity = "1", n();
       }, t ? i.src = e : i.srcdoc = e;
     });
   }
@@ -1382,7 +1289,7 @@ class Oe {
     this.iframeElement && (this.pendingSettle?.(), this.iframeElement.remove(), this.iframeElement.srcdoc = "", this.iframeElement.src = "about:blank", this.iframeElement = null);
   }
 }
-const Ct = 15e3;
+const kt = 15e3;
 class $e {
   imageElement = null;
   container;
@@ -1398,13 +1305,13 @@ class $e {
     const i = document.createElement("img");
     return i.className = "st-bg-image-element", i.src = e, this.applyFitting(i, t), i.style.position = "absolute", i.style.top = "0", i.style.left = "0", i.style.width = "100%", i.style.height = "100%", i.style.pointerEvents = "none", i.style.opacity = "0", i.style.transition = "opacity 400ms ease-in-out", this.container.appendChild(i), this.imageElement = i, new Promise((s) => {
       let a = !1;
-      const r = () => {
+      const n = () => {
         a || (a = !0, window.clearTimeout(o), this.pendingSettle = null, s(i));
-      }, o = window.setTimeout(r, Ct);
-      this.pendingSettle = r, i.onload = () => {
-        i.style.opacity = "1", r();
+      }, o = window.setTimeout(n, kt);
+      this.pendingSettle = n, i.onload = () => {
+        i.style.opacity = "1", n();
       }, i.onerror = () => {
-        console.error("[ST-BgLoader] Failed to load background image:", e), this.onError?.(), r();
+        console.error("[ST-BgLoader] Failed to load background image:", e), this.onError?.(), n();
       };
     });
   }
@@ -1429,8 +1336,8 @@ class $e {
     this.imageElement && (this.pendingSettle?.(), this.imageElement.remove(), this.imageElement = null);
   }
 }
-const It = 3e4;
-class Bt {
+const xt = 3e4;
+class Ct {
   hostEl = null;
   containerEl = null;
   // Sits between the container and the A/B layers: the visualizer's pulse pump scales
@@ -1499,7 +1406,7 @@ class Bt {
         i && (window.clearTimeout(t), e.disconnect(), this.hostEl = i, this.setupContainer());
       });
       e.observe(document.body, { childList: !0, subtree: !0 });
-      const t = window.setTimeout(() => e.disconnect(), It);
+      const t = window.setTimeout(() => e.disconnect(), xt);
       return;
     }
     this.setupContainer();
@@ -1540,24 +1447,24 @@ class Bt {
     if (!this.containerEl || !this.layerA || !this.layerB) return;
     if (this.crossfadeTimer !== null) {
       clearTimeout(this.crossfadeTimer), this.crossfadeTimer = null;
-      const g = this.activeLayer === "A" ? this.videoRendererB : this.videoRendererA, d = this.activeLayer === "A" ? this.iframeRendererB : this.iframeRendererA, p = this.activeLayer === "A" ? this.imageRendererB : this.imageRendererA;
-      g.destroy(), d.destroy(), p.destroy();
+      const g = this.activeLayer === "A" ? this.videoRendererB : this.videoRendererA, c = this.activeLayer === "A" ? this.iframeRendererB : this.iframeRendererA, p = this.activeLayer === "A" ? this.imageRendererB : this.imageRendererA;
+      g.destroy(), c.destroy(), p.destroy();
       const m = this.activeLayer === "A" ? this.layerB : this.layerA;
       m && (m.style.opacity = "0", m.style.transform = "none", m.style.filter = "none");
     }
-    const i = this.activeLayer === "A" ? "B" : "A", s = i === "B" ? this.layerB : this.layerA, a = this.activeLayer === "A" ? this.layerA : this.layerB, r = i === "B" ? this.videoRendererB : this.videoRendererA, o = i === "B" ? this.iframeRendererB : this.iframeRendererA, c = i === "B" ? this.imageRendererB : this.imageRendererA;
-    r.destroy(), o.destroy(), c.destroy();
+    const i = this.activeLayer === "A" ? "B" : "A", s = i === "B" ? this.layerB : this.layerA, a = this.activeLayer === "A" ? this.layerA : this.layerB, n = i === "B" ? this.videoRendererB : this.videoRendererA, o = i === "B" ? this.iframeRendererB : this.iframeRendererA, d = i === "B" ? this.imageRendererB : this.imageRendererA;
+    n.destroy(), o.destroy(), d.destroy();
     const h = this.getFitting();
     switch (e.type) {
       case "video":
-        await r.render(t, h);
+        await n.render(t, h);
         break;
       case "html":
       case "svg":
         await o.render(t, !0);
         break;
       case "image":
-        await c.render(t, h);
+        await d.render(t, h);
         break;
       case "audio":
         await this.audioEngine.playMediaItem(e, t);
@@ -1568,283 +1475,283 @@ class Bt {
     const u = this.transitionType;
     u === "zoom_fade" ? (s.style.transform = "scale(1.06)", s.style.opacity = "0", s.offsetHeight, s.style.transform = "scale(1)", s.style.opacity = "1", a.style.transform = "scale(0.96)", a.style.opacity = "0") : u === "blur_fade" ? (s.style.filter = "blur(10px)", s.style.opacity = "0", s.offsetHeight, s.style.filter = "blur(0px)", s.style.opacity = "1", a.style.filter = "blur(10px)", a.style.opacity = "0") : u === "slide_left" ? (s.style.transform = "translate3d(100%, 0, 0)", s.style.opacity = "1", s.offsetHeight, s.style.transform = "translate3d(0, 0, 0)", a.style.transform = "translate3d(-100%, 0, 0)", a.style.opacity = "0") : u === "slide_right" ? (s.style.transform = "translate3d(-100%, 0, 0)", s.style.opacity = "1", s.offsetHeight, s.style.transform = "translate3d(0, 0, 0)", a.style.transform = "translate3d(100%, 0, 0)", a.style.opacity = "0") : (s.style.transform = "none", s.style.filter = "none", s.style.opacity = "1", a.style.transform = "none", a.style.filter = "none", a.style.opacity = "0"), this.activeLayer = i, this.crossfadeTimer = window.setTimeout(() => {
       this.crossfadeTimer = null;
-      const g = this.activeLayer === "A" ? this.videoRendererB : this.videoRendererA, d = this.activeLayer === "A" ? this.iframeRendererB : this.iframeRendererA, p = this.activeLayer === "A" ? this.imageRendererB : this.imageRendererA;
-      g.destroy(), d.destroy(), p.destroy(), a.style.transform = "none", a.style.filter = "none";
+      const g = this.activeLayer === "A" ? this.videoRendererB : this.videoRendererA, c = this.activeLayer === "A" ? this.iframeRendererB : this.iframeRendererA, p = this.activeLayer === "A" ? this.imageRendererB : this.imageRendererA;
+      g.destroy(), c.destroy(), p.destroy(), a.style.transform = "none", a.style.filter = "none";
     }, l + 50);
   }
   clear() {
     this.crossfadeTimer !== null && (clearTimeout(this.crossfadeTimer), this.crossfadeTimer = null), this.layerA && (this.layerA.style.opacity = "0", this.layerA.style.transform = "none", this.layerA.style.filter = "none"), this.layerB && (this.layerB.style.opacity = "0", this.layerB.style.transform = "none", this.layerB.style.filter = "none"), this.videoRendererA?.destroy(), this.videoRendererB?.destroy(), this.iframeRendererA?.destroy(), this.iframeRendererB?.destroy(), this.imageRendererA?.destroy(), this.imageRendererB?.destroy();
   }
 }
-const Lt = {
+const It = {
   "&": "&amp;",
   "<": "&lt;",
   ">": "&gt;",
   '"': "&quot;",
   "'": "&#39;"
 };
-function S(n) {
-  return String(n).replace(/[&<>"']/g, (e) => Lt[e]);
+function M(r) {
+  return String(r).replace(/[&<>"']/g, (e) => It[e]);
 }
-var E, tt, O, _e, re, it, ee, st, Ee, we, ce = Symbol.for("pv"), oe = {}, le = [], Pt = /^m(i|n|o|s|text|space)$/, Te = Array.isArray, Me = le.slice, q = Object.assign;
-function N(n) {
-  n && n.parentNode && n.remove();
+var S, et, $, _e, re, tt, te, it, Ee, Se, ce = Symbol.for("pv"), oe = {}, le = [], Bt = /^m(i|n|o|s|text|space)$/, Me = Array.isArray, Te = le.slice, q = Object.assign;
+function N(r) {
+  r && r.parentNode && r.remove();
 }
-function Q(n, e, t) {
-  var i, s, a, r = {}, o = arguments.length;
-  for (a in e) a == "key" ? i = e[a] : a == "ref" && typeof n != "function" ? s = e[a] : r[a] = e[a];
-  return o > 2 && (r.children = o > 3 ? Me.call(arguments, 2) : t), W(n, r, i, s, null);
+function Y(r, e, t) {
+  var i, s, a, n = {}, o = arguments.length;
+  for (a in e) a == "key" ? i = e[a] : a == "ref" && typeof r != "function" ? s = e[a] : n[a] = e[a];
+  return o > 2 && (n.children = o > 3 ? Te.call(arguments, 2) : t), j(r, n, i, s, null);
 }
-function W(n, e, t, i, s) {
-  var a = { type: n, props: e, key: t, ref: i, __k: null, __: null, __b: 0, __e: null, __c: null, constructor: ce, __v: s || ++tt, __i: -1, __u: 0 };
-  return !s && E.vnode && E.vnode(a), a;
+function j(r, e, t, i, s) {
+  var a = { type: r, props: e, key: t, ref: i, __k: null, __: null, __b: 0, __e: null, __c: null, constructor: ce, __v: s || ++et, __i: -1, __u: 0 };
+  return !s && S.vnode && S.vnode(a), a;
 }
-function de(n) {
-  return n.children;
+function de(r) {
+  return r.children;
 }
-function te(n, e) {
-  this.props = n, this.context = e, this.__g = 0;
+function ie(r, e) {
+  this.props = r, this.context = e, this.__g = 0;
 }
-function $(n, e) {
-  if (e == null) return n.__ && $(n.__, n.__i + 1);
-  for (var t; e < n.__k.length; e++) if ((t = n.__k[e]) && t.__e) return t.__e;
-  return typeof n.type != "function" || n.props.__P ? null : $(n);
+function D(r, e) {
+  if (e == null) return r.__ && D(r.__, r.__i + 1);
+  for (var t; e < r.__k.length; e++) if ((t = r.__k[e]) && t.__e) return t.__e;
+  return typeof r.type != "function" || r.props.__P ? null : D(r);
 }
-function Rt(n) {
-  var e, t = n.__v, i = t.__e, s = [], a = [], r = n.__P;
-  r && ((e = q({ constructor: ce }, t)).__v = t.__v + 1, E.vnode && E.vnode(e), ke(r, e, t, n.__n, r.namespaceURI, 32 & t.__u ? [i] : null, s, i || $(t), 32 & t.__u, a), e.__v = t.__v, e.__.__k[e.__i] = e, ct(s, e, a), t.__ = t.__e = null, e.__e != i && at(e));
+function Lt(r) {
+  var e, t = r.__v, i = t.__e, s = [], a = [], n = r.__P;
+  n && ((e = q({ constructor: ce }, t)).__v = t.__v + 1, S.vnode && S.vnode(e), Ae(n, e, t, r.__n, n.namespaceURI, 32 & t.__u ? [i] : null, s, i || D(t), 32 & t.__u, a), e.__v = t.__v, e.__.__k[e.__i] = e, lt(s, e, a), t.__ = t.__e = null, e.__e != i && st(e));
 }
-function at(n) {
-  if ((n = n.__) && n.__c && !n.props.__P) return n.__e = null, n.__k.some(function(e) {
-    return e && (n.__e = e.__e);
-  }), at(n);
+function st(r) {
+  if ((r = r.__) && r.__c && !r.props.__P) return r.__e = null, r.__k.some(function(e) {
+    return e && (r.__e = e.__e);
+  }), st(r);
 }
-function De(n) {
-  (8 & n.__g || (n.__g |= 8, O.push(n), re++)) && _e == E.debounceRendering || ((_e = E.debounceRendering) || queueMicrotask)(nt);
+function De(r) {
+  (8 & r.__g || (r.__g |= 8, $.push(r), re++)) && _e == S.debounceRendering || ((_e = S.debounceRendering) || queueMicrotask)(at);
 }
-function nt() {
+function at() {
   try {
-    for (var n, e = 1; O.length; ) O.length > e && O.sort(it), n = O.shift(), e = O.length, 8 & n.__g && Rt(n);
+    for (var r, e = 1; $.length; ) $.length > e && $.sort(tt), r = $.shift(), e = $.length, 8 & r.__g && Lt(r);
   } finally {
-    (re = O.length) && (_e || queueMicrotask)(nt);
+    (re = $.length) && (_e || queueMicrotask)(at);
   }
 }
-function rt(n, e, t, i, s, a, r, o, c, h, l) {
-  var u, g, d, p, m, b, _ = i.__k || le, v = e.length;
-  for (c = Ot(t, e, _, c, v), u = 0; u < v; u++) (d = t.__k[u]) != null && (g = ~d.__i && _[d.__i] || oe, d.__i = u, b = ke(n, d, g, s, a, r, o, c, h, l), p = d.__e, (g.ref != d.ref || 8 & g.__u) && (g.ref && Ae(g.ref, null, d, g), d.ref && l.push(d.ref, d.__c || p, d)), m = m || p, 4 & d.__u ? (c = ot(d, c, n, !g.__v), g.__e && (g.__e = null)) : typeof d.type == "function" && b !== void 0 ? c = b : p && (c = p.nextSibling), d.__u &= -21);
-  return t.__e = m, c;
+function nt(r, e, t, i, s, a, n, o, d, h, l) {
+  var u, g, c, p, m, y, _ = i.__k || le, v = e.length;
+  for (d = Pt(t, e, _, d, v), u = 0; u < v; u++) (c = t.__k[u]) != null && (g = ~c.__i && _[c.__i] || oe, c.__i = u, y = Ae(r, c, g, s, a, n, o, d, h, l), p = c.__e, (g.ref != c.ref || 8 & g.__u) && (g.ref && ke(g.ref, null, c, g), c.ref && l.push(c.ref, c.__c || p, c)), m = m || p, 4 & c.__u ? (d = rt(c, d, r, !g.__v), g.__e && (g.__e = null)) : typeof c.type == "function" && y !== void 0 ? d = y : p && (d = p.nextSibling), c.__u &= -21);
+  return t.__e = m, d;
 }
-function Ot(n, e, t, i, s) {
-  var a, r, o, c, h, l, u, g, d, p = t.length, m = p, b = 0, _ = 0, v = n.__k = Array(s);
-  for (a = 0; a < s; a++) (r = e[a]) != null && typeof r != "boolean" && typeof r != "function" ? (typeof r != "object" || r.constructor === String ? r = v[a] = W(null, r) : Te(r) ? r = v[a] = W(de, { children: r }) : r.constructor === ce && r.__b ? r = v[a] = W(r.type, r.props, r.key, r.ref, r.__v) : v[a] = r, c = a + b, r.__ = n, r.__b = n.__b + 1, o = null, ~(h = r.__i = $t(r, t, c, m)) && (m--, (o = t[h]) && (o.__u |= 2)), o && o.__v ? (r.__u |= 16, h == c - 1 ? b-- : h == c + 1 ? b++ : h != c && (h > c ? b-- : b++, _ = 1)) : (~h || (s > p ? b-- : s < p && b++), typeof r.type != "function" && (r.__u |= 4))) : v[a] = null;
+function Pt(r, e, t, i, s) {
+  var a, n, o, d, h, l, u, g, c, p = t.length, m = p, y = 0, _ = 0, v = r.__k = Array(s);
+  for (a = 0; a < s; a++) (n = e[a]) != null && typeof n != "boolean" && typeof n != "function" ? (typeof n != "object" || n.constructor === String ? n = v[a] = j(null, n) : Me(n) ? n = v[a] = j(de, { children: n }) : n.constructor === ce && n.__b ? n = v[a] = j(n.type, n.props, n.key, n.ref, n.__v) : v[a] = n, d = a + y, n.__ = r, n.__b = r.__b + 1, o = null, ~(h = n.__i = Rt(n, t, d, m)) && (m--, (o = t[h]) && (o.__u |= 2)), o && o.__v ? (n.__u |= 16, h == d - 1 ? y-- : h == d + 1 ? y++ : h != d && (h > d ? y-- : y++, _ = 1)) : (~h || (s > p ? y-- : s < p && y++), typeof n.type != "function" && (n.__u |= 4))) : v[a] = null;
   if (_) {
-    for (l = [], u = [], a = 0; a < s; a++) if ((r = v[a]) && 16 & r.__u) {
-      for (b = 0, g = l.length; b < g; ) l[d = b + g >> 1] < r.__i ? b = d + 1 : g = d;
-      l[b] = r.__i, u[a] = b + 1;
+    for (l = [], u = [], a = 0; a < s; a++) if ((n = v[a]) && 16 & n.__u) {
+      for (y = 0, g = l.length; y < g; ) l[c = y + g >> 1] < n.__i ? y = c + 1 : g = c;
+      l[y] = n.__i, u[a] = y + 1;
     }
-    for (b = l.length; a--; ) u[a] && (u[a] == b ? b-- : v[a].__u |= 4);
+    for (y = l.length; a--; ) u[a] && (u[a] == y ? y-- : v[a].__u |= 4);
   }
-  if (m) for (a = 0; a < p; a++) !(o = t[a]) || 2 & o.__u || (o.__e == i && (i = $(o)), xe(o, o));
+  if (m) for (a = 0; a < p; a++) !(o = t[a]) || 2 & o.__u || (o.__e == i && (i = D(o)), xe(o, o));
   return i;
 }
-function ot(n, e, t, i) {
-  var s, a, r, o;
-  if (typeof n.type == "function") {
-    if (n.props.__P) return e;
-    if (s = n.__k) for (a = 0; a < s.length; a++) s[a] && (s[a].__ = n, e = ot(s[a], e, t, !1));
+function rt(r, e, t, i) {
+  var s, a, n, o;
+  if (typeof r.type == "function") {
+    if (r.props.__P) return e;
+    if (s = r.__k) for (a = 0; a < s.length; a++) s[a] && (s[a].__ = r, e = rt(s[a], e, t, !1));
     return e;
   }
-  for (e && !e.parentNode && (e = $(n)) && !e.parentNode && (e = null), r = n.__e, o = e; o && o.nodeType == 8; ) o = o.nextSibling;
-  for (r != o && (!i && t.moveBefore && r.parentNode ? t.moveBefore(r, e) : t.insertBefore(r, e || null)), e = r; (e = e && e.nextSibling) && e.nodeType == 8 && !e.data.startsWith("$s"); ) ;
+  for (e && !e.parentNode && (e = D(r)) && !e.parentNode && (e = null), n = r.__e, o = e; o && o.nodeType == 8; ) o = o.nextSibling;
+  for (n != o && (!i && t.moveBefore && n.parentNode ? t.moveBefore(n, e) : t.insertBefore(n, e || null)), e = n; (e = e && e.nextSibling) && e.nodeType == 8 && !e.data.startsWith("$s"); ) ;
   return e;
 }
-function $t(n, e, t, i) {
-  var s, a = n.key, r = n.type, o = e[t], c = o && !(2 & o.__u);
-  if (o === null && a == null || c && a == o.key && r == o.type) return t;
-  if (i > (c ? 1 : 0)) {
-    for (s = t - 1; s >= 0; s--) if ((o = e[s]) && !(2 & o.__u) && a == o.key && r == o.type) return s;
-    for (s = t + 1; s < e.length; s++) if ((o = e[s]) && !(2 & o.__u) && a == o.key && r == o.type) return s;
+function Rt(r, e, t, i) {
+  var s, a = r.key, n = r.type, o = e[t], d = o && !(2 & o.__u);
+  if (o === null && a == null || d && a == o.key && n == o.type) return t;
+  if (i > (d ? 1 : 0)) {
+    for (s = t - 1; s >= 0; s--) if ((o = e[s]) && !(2 & o.__u) && a == o.key && n == o.type) return s;
+    for (s = t + 1; s < e.length; s++) if ((o = e[s]) && !(2 & o.__u) && a == o.key && n == o.type) return s;
   }
   return -1;
 }
-function Fe(n, e, t) {
-  t == null && (t = ""), e[0] == "-" ? n.setProperty(e, t) : n[e] = t;
+function Fe(r, e, t) {
+  t == null && (t = ""), e[0] == "-" ? r.setProperty(e, t) : r[e] = t;
 }
-function Y(n, e, t, i, s) {
-  var a, r;
-  if (e == "style") if (typeof t == "string") n.style.cssText = t;
+function J(r, e, t, i, s) {
+  var a, n;
+  if (e == "style") if (typeof t == "string") r.style.cssText = t;
   else {
-    if (typeof i == "string" && (n.style.cssText = i = ""), i) for (e in i) t && e in t || Fe(n.style, e);
-    if (t) for (e in t) i && t[e] == i[e] || Fe(n.style, e, t[e]);
+    if (typeof i == "string" && (r.style.cssText = i = ""), i) for (e in i) t && e in t || Fe(r.style, e);
+    if (t) for (e in t) i && t[e] == i[e] || Fe(r.style, e, t[e]);
   }
-  else if (e[0] == "o" && e[1] == "n") typeof t != "function" && (t = null), typeof i != "function" && (i = null), (n.__e || (n.__e = {}))[e] = t, t && i || (r = we[e] || (we[e] = Dt(e)), (n.__a || (n.__a = {}))[e] = Ee, a = e != (e = e.replace(st, "$1")), (e = e.slice(2))[0] < "a" && (e = e.toLowerCase()), t ? n.addEventListener(e, r, a) : n.removeEventListener(e, r, a));
+  else if (e[0] == "o" && e[1] == "n") typeof t != "function" && (t = null), typeof i != "function" && (i = null), (r.__e || (r.__e = {}))[e] = t, t && i || (n = Se[e] || (Se[e] = Ot(e)), (r.__a || (r.__a = {}))[e] = Ee, a = e != (e = e.replace(it, "$1")), (e = e.slice(2))[0] < "a" && (e = e.toLowerCase()), t ? r.addEventListener(e, n, a) : r.removeEventListener(e, n, a));
   else {
     if (s == "http://www.w3.org/2000/svg") e = e.replace(/xlink(H|:h)/, "h").replace(/sName$/, "s");
-    else if (e != "width" && e != "height" && e != "href" && e != "list" && e != "form" && e != "tabIndex" && e != "download" && e != "rowSpan" && e != "colSpan" && e != "role" && e != "popover" && e in n) try {
-      return void (n[e] = t ?? "");
+    else if (e != "width" && e != "height" && e != "href" && e != "list" && e != "form" && e != "tabIndex" && e != "download" && e != "rowSpan" && e != "colSpan" && e != "role" && e != "popover" && e in r) try {
+      return void (r[e] = t ?? "");
     } catch {
     }
     if (typeof t == "function") return;
-    t == null || t === !1 && e[4] != "-" ? n.removeAttribute(e) : n.setAttribute(e, e == "popover" && t == 1 ? "" : t);
+    t == null || t === !1 && e[4] != "-" ? r.removeAttribute(e) : r.setAttribute(e, e == "popover" && t == 1 ? "" : t);
   }
 }
-function Dt(n) {
+function Ot(r) {
   return function(e) {
     var t = this.__e;
     if (t) {
-      if (t = t[n], e[ee] == null) e[ee] = Ee++;
-      else if (e[ee] < this.__a[n]) return;
-      return t(E.event ? E.event(e) : e);
+      if (t = t[r], e[te] == null) e[te] = Ee++;
+      else if (e[te] < this.__a[r]) return;
+      return t(S.event ? S.event(e) : e);
     }
   };
 }
-function ke(n, e, t, i, s, a, r, o, c, h) {
-  var l, u, g, d, p, m, b, _, v, M, T, K, ue, y, k, D, A, C, L = e.type;
+function Ae(r, e, t, i, s, a, n, o, d, h) {
+  var l, u, g, c, p, m, y, _, v, A, w, X, b, k, x, V, I, F, P = e.type;
   if (e.constructor !== ce) return null;
-  128 & t.__u && (c = 32 & t.__u, l = t.__c.__z) && (e.__u |= c, u = a = [], l.nodeType == 8 ? o = ie(l, a) : a.push(l), o = a[0] || o), (l = E.__b) && l(e);
-  e: if (typeof L == "function") {
-    g = r.length;
+  128 & t.__u && (d = 32 & t.__u, l = t.__c.__z) && (e.__u |= d, u = a = [], l.nodeType == 8 ? o = se(l, a) : a.push(l), o = a[0] || o), (l = S.__b) && l(e);
+  e: if (typeof P == "function") {
+    g = n.length;
     try {
-      if (_ = e.props, v = (l = L.prototype) && l.render, M = (l = L.contextType) && i[l.__c], T = l ? M ? M.props.value : l.__ : i, (d = t.__c) ? (e.__c = d, 2 & d.__g && (d.__g |= 1)) : (v ? e.__c = d = new L(_, T) : (e.__c = d = new te(_, T), d.constructor = L, d.render = Nt), M && M.sub(d), d.state || (d.state = {}), d.__n = i, d.__g |= 8, d.__h = [], d.__k = []), v && (d.__s || (d.__s = d.state), L.getDerivedStateFromProps && (d.__s == d.state && (d.__s = q({}, d.__s)), q(d.__s, L.getDerivedStateFromProps(_, d.__s)))), p = d.props, m = d.state, d.__v = e, t.__c) {
-        if (_ !== p && v && !L.getDerivedStateFromProps && d.componentWillReceiveProps && d.componentWillReceiveProps(_, T), e.__v == t.__v && !(8 & d.__g) || !(4 & d.__g) && d.shouldComponentUpdate && d.shouldComponentUpdate(_, d.__s, T) === !1) {
-          e.__v != t.__v && (d.props = _, d.state = d.__s, d.__g &= -9), e.__e = t.__e, e.__k = t.__k, e.__k.some(function(x) {
-            x && (x.__ = e);
-          }), le.push.apply(d.__h, d.__k), d.__k = [], d.__h.length && r.push(d), o = $(t);
+      if (_ = e.props, v = (l = P.prototype) && l.render, A = (l = P.contextType) && i[l.__c], w = l ? A ? A.props.value : l.__ : i, (c = t.__c) ? (e.__c = c, 2 & c.__g && (c.__g |= 1)) : (v ? e.__c = c = new P(_, w) : (e.__c = c = new ie(_, w), c.constructor = P, c.render = Dt), A && A.sub(c), c.state || (c.state = {}), c.__n = i, c.__g |= 8, c.__h = [], c.__k = []), v && (c.__s || (c.__s = c.state), P.getDerivedStateFromProps && (c.__s == c.state && (c.__s = q({}, c.__s)), q(c.__s, P.getDerivedStateFromProps(_, c.__s)))), p = c.props, m = c.state, c.__v = e, t.__c) {
+        if (_ !== p && v && !P.getDerivedStateFromProps && c.componentWillReceiveProps && c.componentWillReceiveProps(_, w), e.__v == t.__v && !(8 & c.__g) || !(4 & c.__g) && c.shouldComponentUpdate && c.shouldComponentUpdate(_, c.__s, w) === !1) {
+          e.__v != t.__v && (c.props = _, c.state = c.__s, c.__g &= -9), e.__e = t.__e, e.__k = t.__k, e.__k.some(function(C) {
+            C && (C.__ = e);
+          }), le.push.apply(c.__h, c.__k), c.__k = [], c.__h.length && n.push(c), o = D(t);
           break e;
         }
-        d.componentWillUpdate && d.componentWillUpdate(_, d.__s, T), v && d.componentDidUpdate && d.__h.push(function() {
-          d.componentDidUpdate(p, m, b);
+        c.componentWillUpdate && c.componentWillUpdate(_, c.__s, w), v && c.componentDidUpdate && c.__h.push(function() {
+          c.componentDidUpdate(p, m, y);
         });
-      } else v && !L.getDerivedStateFromProps && d.componentWillMount && d.componentWillMount(), v && d.componentDidMount && d.__h.push(d.componentDidMount);
-      d.context = T, d.props = _, d.__P = n, d.__g &= -5, K = E.__r, ue = v ? 25 : 0;
+      } else v && !P.getDerivedStateFromProps && c.componentWillMount && c.componentWillMount(), v && c.componentDidMount && c.__h.push(c.componentDidMount);
+      c.context = w, c.props = _, c.__P = r, c.__g &= -5, X = S.__r, b = v ? 25 : 0;
       do
-        d.__g &= -9, K && K(e), l = d.render(d.props, d.state = d.__s, d.context);
-      while (8 & d.__g && ++ue < 25);
-      v && (le.push.apply(d.__h, d.__k), d.__k = []), d.state = d.__s, d.getChildContext && (i = q({}, i, d.getChildContext())), v && t.__c && d.getSnapshotBeforeUpdate && (b = d.getSnapshotBeforeUpdate(p, m)), y = l && l.type === de && l.key == null ? l.props.children : l, _.__P && (l = o, s = (n = _.__P).namespaceURI, c = a = null, t.props && t.props.__P != n && (t.__k.some(function(x) {
-        x && xe(x, x);
-      }), t.__k = null), o = t.__k ? $(t, 0) : null), o = rt(n, Te(y) ? y : [y], e, t, i, s, a, r, o, c, h), _.__P && (e.__e = null, o = l), e.__u &= -161, u && u.some(N), d.__h.length && r.push(d), 1 & d.__g && (d.__g &= -4);
-    } catch (x) {
-      if (r.length = g, e.__v = null, c || a) if (x && x.then) {
-        if (e.__u |= 128 | c, a) {
-          for (~(A = a.indexOf(o || void 0)) || (A = a.length); (C = a[A - 1]) && C.nodeType == 8; ) A--;
-          for (; A < a.length; A++) if (C = a[A]) if (a[A] = null, k) {
-            if (C == D) break;
+        c.__g &= -9, X && X(e), l = c.render(c.props, c.state = c.__s, c.context);
+      while (8 & c.__g && ++b < 25);
+      v && (le.push.apply(c.__h, c.__k), c.__k = []), c.state = c.__s, c.getChildContext && (i = q({}, i, c.getChildContext())), v && t.__c && c.getSnapshotBeforeUpdate && (y = c.getSnapshotBeforeUpdate(p, m)), k = l && l.type === de && l.key == null ? l.props.children : l, _.__P && (l = o, s = (r = _.__P).namespaceURI, d = a = null, t.props && t.props.__P != r && (t.__k.some(function(C) {
+        C && xe(C, C);
+      }), t.__k = null), o = t.__k ? D(t, 0) : null), o = nt(r, Me(k) ? k : [k], e, t, i, s, a, n, o, d, h), _.__P && (e.__e = null, o = l), e.__u &= -161, u && u.some(N), c.__h.length && n.push(c), 1 & c.__g && (c.__g &= -4);
+    } catch (C) {
+      if (n.length = g, e.__v = null, d || a) if (C && C.then) {
+        if (e.__u |= 128 | d, a) {
+          for (~(I = a.indexOf(o || void 0)) || (I = a.length); (F = a[I - 1]) && F.nodeType == 8; ) I--;
+          for (; I < a.length; I++) if (F = a[I]) if (a[I] = null, x) {
+            if (F == V) break;
           } else {
-            if (C.nodeType != 8) break;
-            C.data.startsWith("$s") && (D = ie(k = C));
+            if (F.nodeType != 8) break;
+            F.data.startsWith("$s") && (V = se(x = F));
           }
         }
-        if (!k) {
+        if (!x) {
           for (; o && o.nodeType == 8 && o.nextSibling; ) o = o.nextSibling;
-          k = o;
+          x = o;
         }
-        (l = ie(k = e.__c.__z || (e.__c.__z = k))) ? (e.__e = k, o = l) : e.__e = o, o = o && o.nextSibling;
+        (l = se(x = e.__c.__z || (e.__c.__z = x))) ? (e.__e = x, o = l) : e.__e = o, o = o && o.nextSibling;
       } else a && a.some(N);
       else e.__e = t.__e;
-      e.__k || (e.__k = t.__k || []), x && x.then || lt(e), E.__e(x, e, t);
+      e.__k || (e.__k = t.__k || []), C && C.then || ot(e), S.__e(C, e, t);
     }
-  } else o = e.__e = Ft(t.__e, e, t, i, s, a, r, c, h, n);
-  return (l = E.diffed) && l(e), o;
+  } else o = e.__e = $t(t.__e, e, t, i, s, a, n, d, h, r);
+  return (l = S.diffed) && l(e), o;
 }
-function ie(n, e) {
-  if (n && n.nodeType == 8 && n.data.startsWith("$s")) for (var t = 1; n = n.nextSibling; ) {
-    if (n.nodeType == 8) {
-      if (n.data.startsWith("$s")) t++;
-      else if (n.data.startsWith("/$s") && !--t) return n;
+function se(r, e) {
+  if (r && r.nodeType == 8 && r.data.startsWith("$s")) for (var t = 1; r = r.nextSibling; ) {
+    if (r.nodeType == 8) {
+      if (r.data.startsWith("$s")) t++;
+      else if (r.data.startsWith("/$s") && !--t) return r;
     }
-    e && e.push(n);
+    e && e.push(r);
   }
 }
-function lt(n) {
-  n && (n.__c && (n.__c.__g |= 4), n.__k && n.__k.some(lt));
+function ot(r) {
+  r && (r.__c && (r.__c.__g |= 4), r.__k && r.__k.some(ot));
 }
-function ct(n, e, t) {
-  for (var i = 0; i < t.length; ) Ae(t[i++], t[i++], t[i++]);
-  E.__c && E.__c(e, n), n.some(function(s) {
+function lt(r, e, t) {
+  for (var i = 0; i < t.length; ) ke(t[i++], t[i++], t[i++]);
+  S.__c && S.__c(e, r), r.some(function(s) {
     try {
-      n = s.__h, s.__h = [], n.some(function(a) {
+      r = s.__h, s.__h = [], r.some(function(a) {
         a.call(s);
       });
     } catch (a) {
-      E.__e(a, s.__v);
+      S.__e(a, s.__v);
     }
   });
 }
-function Ft(n, e, t, i, s, a, r, o, c, h) {
-  var l, u, g, d, p, m, b, _, v = t.props || oe, M = e.props, T = e.type;
-  if (T == "svg" ? s = "http://www.w3.org/2000/svg" : T == "math" ? s = "http://www.w3.org/1998/Math/MathML" : s || (s = "http://www.w3.org/1999/xhtml"), a) {
-    for (l = 0; l < a.length; l++) if ((p = a[l]) && (T ? p.localName == T : p.nodeType == 3)) {
-      n = p, a[l] = null;
+function $t(r, e, t, i, s, a, n, o, d, h) {
+  var l, u, g, c, p, m, y, _, v = t.props || oe, A = e.props, w = e.type;
+  if (w == "svg" ? s = "http://www.w3.org/2000/svg" : w == "math" ? s = "http://www.w3.org/1998/Math/MathML" : s || (s = "http://www.w3.org/1999/xhtml"), a) {
+    for (l = 0; l < a.length; l++) if ((p = a[l]) && (w ? p.localName == w : p.nodeType == 3)) {
+      r = p, a[l] = null;
       break;
     }
   }
-  if (!n) {
-    if (_ = h.ownerDocument || document, !T) return _.createTextNode(M);
-    n = _.createElementNS(s, T, M.is ? M : h), o && (E.__m && E.__m(e, a), o = !1), a = null;
+  if (!r) {
+    if (_ = h.ownerDocument || document, !w) return _.createTextNode(A);
+    r = _.createElementNS(s, w, A.is ? A : h), o && (S.__m && S.__m(e, a), o = !1), a = null;
   }
-  if (T) {
-    if (h = T == "template" && n.content || n, a = T == "textarea" && M.defaultValue != null ? null : a && Me.call(h.childNodes), !o && a) for (v = {}, l = 0; l < n.attributes.length; l++) v[(p = n.attributes[l]).name] = p.value;
-    for (l in v) p = v[l], l == "dangerouslySetInnerHTML" ? g = p : l == "children" || l in M || l == "value" && "defaultValue" in M || l == "checked" && "defaultChecked" in M || Y(n, l, null, p, s);
-    for (l in M) p = M[l], l == "children" ? d = p : l == "dangerouslySetInnerHTML" ? u = p : l == "value" ? m = p : l == "checked" ? b = p : o && typeof p != "function" || v[l] === p || Y(n, l, p, v[l], s);
-    u ? (o || g && (u.__html == g.__html || u.__html == n.innerHTML) || (n.innerHTML = u.__html), e.__k = []) : (g && (n.textContent = ""), (T == "foreignObject" || s == "http://www.w3.org/1998/Math/MathML" && Pt.test(T)) && (s = "http://www.w3.org/1999/xhtml"), rt(h, Te(d) ? d : [d], e, t, i, s, a, r, a ? a[0] : t.__k && $(t, 0), o, c), a && a.some(N)), o && T != "textarea" || (l = "value", T == "progress" && m == null ? n.removeAttribute(l) : m == null || m === n[l] && (T != "progress" || m) || Y(n, l, m, v[l], s), l = "checked", b != null && b != n[l] && Y(n, l, b, v[l], s));
-  } else v === M || o && n.data == M || (n.data = M);
-  return n;
+  if (w) {
+    if (h = w == "template" && r.content || r, a = w == "textarea" && A.defaultValue != null ? null : a && Te.call(h.childNodes), !o && a) for (v = {}, l = 0; l < r.attributes.length; l++) v[(p = r.attributes[l]).name] = p.value;
+    for (l in v) p = v[l], l == "dangerouslySetInnerHTML" ? g = p : l == "children" || l in A || l == "value" && "defaultValue" in A || l == "checked" && "defaultChecked" in A || J(r, l, null, p, s);
+    for (l in A) p = A[l], l == "children" ? c = p : l == "dangerouslySetInnerHTML" ? u = p : l == "value" ? m = p : l == "checked" ? y = p : o && typeof p != "function" || v[l] === p || J(r, l, p, v[l], s);
+    u ? (o || g && (u.__html == g.__html || u.__html == r.innerHTML) || (r.innerHTML = u.__html), e.__k = []) : (g && (r.textContent = ""), (w == "foreignObject" || s == "http://www.w3.org/1998/Math/MathML" && Bt.test(w)) && (s = "http://www.w3.org/1999/xhtml"), nt(h, Me(c) ? c : [c], e, t, i, s, a, n, a ? a[0] : t.__k && D(t, 0), o, d), a && a.some(N)), o && w != "textarea" || (l = "value", w == "progress" && m == null ? r.removeAttribute(l) : m == null || m === r[l] && (w != "progress" || m) || J(r, l, m, v[l], s), l = "checked", y != null && y != r[l] && J(r, l, y, v[l], s));
+  } else v === A || o && r.data == A || (r.data = A);
+  return r;
 }
-function Ae(n, e, t, i) {
+function ke(r, e, t, i) {
   try {
-    typeof n == "function" ? e ? e.__x = n(e) || 1 : i && (i = i.__c || i.__e) && (e = i.__x) && (i.__x = null, typeof e == "function" ? e() : n(null)) : n.current = e;
+    typeof r == "function" ? e ? e.__x = r(e) || 1 : i && (i = i.__c || i.__e) && (e = i.__x) && (i.__x = null, typeof e == "function" ? e() : r(null)) : r.current = e;
   } catch (s) {
-    E.__e(s, t);
+    S.__e(s, t);
   }
 }
-function xe(n, e, t) {
-  var i, s, a, r;
-  if (E.unmount && E.unmount(n), !(i = n.ref) || i.current && i.current != n.__e || Ae(i, null, e, n), i = n.__c) {
+function xe(r, e, t) {
+  var i, s, a, n;
+  if (S.unmount && S.unmount(r), !(i = r.ref) || i.current && i.current != r.__e || ke(i, null, e, r), i = r.__c) {
     if (i.componentWillUnmount) try {
       i.componentWillUnmount();
     } catch (o) {
-      E.__e(o, e);
+      S.__e(o, e);
     }
     i.__P = i.__n = null;
   }
-  if (i = n.__k) for (r = 0; r < i.length; r++) i[r] && xe(i[r], e, typeof n.type != "function" || t && !n.props.__P);
-  !t && (i = n.__c) && (i = i.__z) && (s = ie(i, a = [])) && (i == n.__e && a.some(N), N(s), N(i)), t || N(n.__e), n.__e = n.__c = n.__ = null;
+  if (i = r.__k) for (n = 0; n < i.length; n++) i[n] && xe(i[n], e, typeof r.type != "function" || t && !r.props.__P);
+  !t && (i = r.__c) && (i = i.__z) && (s = se(i, a = [])) && (i == r.__e && a.some(N), N(s), N(i)), t || N(r.__e), r.__e = r.__c = r.__ = null;
 }
-function Nt(n, e, t) {
-  return this.constructor(n, t);
+function Dt(r, e, t) {
+  return this.constructor(r, t);
 }
-function Ne(n, e) {
+function Ne(r, e) {
   var t, i, s, a;
-  E.__ && E.__(n, e), e.nodeType == 9 && (e = e.documentElement), i = (t = n && 32 & n.__u) ? null : e.__k, e.__k = W(de, { children: [n] }), s = [], a = [], ke(e, e.__k, i || oe, oe, e.namespaceURI, i ? null : e.firstChild ? Me.call(e.childNodes) : null, s, i ? i.__e : e.firstChild, t, a), ct(s, e.__k, a), e.__k.props.children = null;
+  S.__ && S.__(r, e), e.nodeType == 9 && (e = e.documentElement), i = (t = r && 32 & r.__u) ? null : e.__k, e.__k = j(de, { children: [r] }), s = [], a = [], Ae(e, e.__k, i || oe, oe, e.namespaceURI, i ? null : e.firstChild ? Te.call(e.childNodes) : null, s, i ? i.__e : e.firstChild, t, a), lt(s, e.__k, a), e.__k.props.children = null;
 }
-E = { __e: function(n, e, t, i) {
-  for (var s, a, r; e = e.__; ) if ((s = e.__c) && !(1 & s.__g)) {
+S = { __e: function(r, e, t, i) {
+  for (var s, a, n; e = e.__; ) if ((s = e.__c) && !(1 & s.__g)) {
     s.__g |= 4;
     try {
-      if ((r = (a = s.constructor) && a.getDerivedStateFromError) && s.setState(a.getDerivedStateFromError(n)), s.componentDidCatch && (s.componentDidCatch(n, i || {}), r = 1), r && 8 & s.__g) return void (s.__g |= 2);
+      if ((n = (a = s.constructor) && a.getDerivedStateFromError) && s.setState(a.getDerivedStateFromError(r)), s.componentDidCatch && (s.componentDidCatch(r, i || {}), n = 1), n && 8 & s.__g) return void (s.__g |= 2);
     } catch (o) {
-      n = o;
+      r = o;
     }
   }
-  throw re = 0, n;
-} }, tt = 0, te.prototype.setState = function(n, e) {
+  throw re = 0, r;
+} }, et = 0, ie.prototype.setState = function(r, e) {
   var t = this.__s;
-  t && t != this.state || (t = this.__s = q({}, this.state)), typeof n == "function" && (n = n(q({}, t), this.props)), n && (q(t, n), this.__v && (e && this.__k.push(e), De(this)));
-}, te.prototype.forceUpdate = function(n) {
-  this.__v && (this.__g |= 4, n && this.__h.push(n), De(this));
-}, te.prototype.render = de, O = [], re = 0, it = function(n, e) {
-  return n.__v.__b - e.__v.__b;
-}, ee = Symbol(), st = /(PointerCapture)$|Capture$/i, Ee = 0, we = {};
-function qt(n) {
+  t && t != this.state || (t = this.__s = q({}, this.state)), typeof r == "function" && (r = r(q({}, t), this.props)), r && (q(t, r), this.__v && (e && this.__k.push(e), De(this)));
+}, ie.prototype.forceUpdate = function(r) {
+  this.__v && (this.__g |= 4, r && this.__h.push(r), De(this));
+}, ie.prototype.render = de, $ = [], re = 0, tt = function(r, e) {
+  return r.__v.__b - e.__v.__b;
+}, te = Symbol(), it = /(PointerCapture)$|Capture$/i, Ee = 0, Se = {};
+function Ft(r) {
   const e = document.createElement("div");
-  Ne(n, e);
+  Ne(r, e);
   const t = e.innerHTML;
   return Ne(null, e), t;
 }
-function Ut(n) {
-  const e = n.options.map((i) => {
-    const s = i.icon ? Q("i", { class: `fa-solid ${i.icon}` }) : null;
-    return Q(
+function Nt(r) {
+  const e = r.options.map((i) => {
+    const s = i.icon ? Y("i", { class: `fa-solid ${i.icon}` }) : null;
+    return Y(
       "button",
       {
         type: "button",
@@ -1852,10 +1759,10 @@ function Ut(n) {
         "data-seg-value": i.value
       },
       s,
-      Q("span", null, i.label)
+      Y("span", null, i.label)
     );
   }), t = { class: "st-bgloader-seg" };
-  return n.id && (t.id = n.id), Q("div", t, ...e);
+  return r.id && (t.id = r.id), Y("div", t, ...e);
 }
 class f {
   /**
@@ -1865,7 +1772,7 @@ class f {
     const t = e.id ? `id="${e.id}"` : "", i = e.icon ? `<i class="fa-solid ${e.icon}"></i> ` : "";
     return `
             <div class="st-bgloader-section${e.extraClass ? ` ${e.extraClass}` : ""}" ${t}>
-                <h4>${i}<span>${S(e.title)}</span></h4>
+                <h4>${i}<span>${M(e.title)}</span></h4>
                 ${e.contentHtml}
             </div>
         `;
@@ -1877,7 +1784,7 @@ class f {
     const t = e.unit ?? "";
     return `
             <div class="st-bgloader-slider-row">
-                <label for="${e.id}">${S(e.label)}</label>
+                <label for="${e.id}">${M(e.label)}</label>
                 <input type="range" id="${e.id}" min="${e.min}" max="${e.max}" step="${e.step}" value="${e.value}" />
                 <span class="st-bgloader-slider-val" id="${e.valId}">${e.value}${t}</span>
             </div>
@@ -1890,15 +1797,15 @@ class f {
   static renderSelect(e) {
     const t = e.options.map((i) => {
       const s = i.selected ? " selected" : "";
-      return `<option value="${S(i.value)}"${s}>${S(i.label)}</option>`;
+      return `<option value="${M(i.value)}"${s}>${M(i.label)}</option>`;
     }).join("");
     if (e.compact) {
-      const i = e.title ? ` title="${S(e.title)}"` : "";
+      const i = e.title ? ` title="${M(e.title)}"` : "";
       return `<select id="${e.id}" class="text_pole"${i}>${t}</select>`;
     }
     return `
             <div class="st-bgloader-preset-row">
-                <label for="${e.id}">${S(e.label)}</label>
+                <label for="${e.id}">${M(e.label)}</label>
                 <select id="${e.id}" class="text_pole">
                     ${t}
                 </select>
@@ -1909,7 +1816,7 @@ class f {
    * Renders a compact checkbox item.
    */
   static renderCheckbox(e) {
-    const t = e.sub ? " st-bgloader-check-sub" : "", i = e.checked ? " checked" : "", s = e.bold ? `<strong>${S(e.label)}</strong>` : S(e.label);
+    const t = e.sub ? " st-bgloader-check-sub" : "", i = e.checked ? " checked" : "", s = e.bold ? `<strong>${M(e.label)}</strong>` : M(e.label);
     return `
             <label class="st-bgloader-check${t}">
                 <input type="checkbox" id="${e.id}"${i} />
@@ -1923,8 +1830,8 @@ class f {
   static renderButton(e) {
     const t = ["menu_button"];
     e.variant === "danger" && t.push("menu_button_danger"), e.variant === "icon" && t.push("menu_button_icon"), e.variant === "full" && t.push("st-bgloader-btn-full"), e.disabled && t.push("st-bgloader-disabled"), e.className && t.push(e.className);
-    const i = e.id ? `id="${e.id}"` : "", s = e.title ? `title="${S(e.title)}"` : "", a = e.icon ? `<i class="fa-solid ${e.icon}"></i>` : "", r = e.label ? ` ${S(e.label)}` : "";
-    return `<button type="button" ${i} class="${t.join(" ")}" ${s}>${a}${r}</button>`;
+    const i = e.id ? `id="${e.id}"` : "", s = e.title ? `title="${M(e.title)}"` : "", a = e.icon ? `<i class="fa-solid ${e.icon}"></i>` : "", n = e.label ? ` ${M(e.label)}` : "";
+    return `<button type="button" ${i} class="${t.join(" ")}" ${s}>${a}${n}</button>`;
   }
   /**
    * Binds a range slider input with requestAnimationFrame (rAF) throttling.
@@ -1932,18 +1839,18 @@ class f {
    * @returns 解绑函数——重渲染前必须调用（绑定器可解绑定案 2026-11-19），取消挂起 rAF。
    */
   static bindRafSlider(e, t, i, s, a) {
-    const r = e.querySelector(`#${t}`), o = e.querySelector(`#${i}`);
-    if (!r) return () => {
+    const n = e.querySelector(`#${t}`), o = e.querySelector(`#${i}`);
+    if (!n) return () => {
     };
-    let c = null, h = null;
+    let d = null, h = null;
     const l = () => {
-      const u = Number(r.value);
-      o && (o.textContent = `${u}${s}`), h = u, c === null && (c = window.requestAnimationFrame(() => {
-        h !== null && a(h), c = null;
+      const u = Number(n.value);
+      o && (o.textContent = `${u}${s}`), h = u, d === null && (d = window.requestAnimationFrame(() => {
+        h !== null && a(h), d = null;
       }));
     };
-    return r.addEventListener("input", l), () => {
-      r.removeEventListener("input", l), c !== null && (window.cancelAnimationFrame(c), c = null);
+    return n.addEventListener("input", l), () => {
+      n.removeEventListener("input", l), d !== null && (window.cancelAnimationFrame(d), d = null);
     };
   }
   /**
@@ -1953,7 +1860,7 @@ class f {
     const t = e.id ? ` id="${e.id}"` : "", i = e.icon ? `<i class="fa-solid ${e.icon}"></i>` : "";
     return `
             <div class="st-bgloader-row"${t}>
-                <label>${i}<span>${S(e.label)}</span></label>
+                <label>${i}<span>${M(e.label)}</span></label>
                 <div class="st-bgloader-row-control">${e.controlHtml}</div>
             </div>
         `;
@@ -1965,9 +1872,9 @@ class f {
   static renderGroup(e) {
     const t = e.open ?? !1, i = e.icon ? `<i class="fa-solid ${e.icon}"></i>` : "";
     return `
-            <div class="st-bgloader-group" id="${S(e.id)}" data-open="${t}">
-                <div class="st-bgloader-group-head" data-group-toggle="${S(e.id)}" tabindex="0" role="button" aria-expanded="${t}">
-                    <span class="st-bgloader-group-title">${i}<span>${S(e.title)}</span></span>
+            <div class="st-bgloader-group" id="${M(e.id)}" data-open="${t}">
+                <div class="st-bgloader-group-head" data-group-toggle="${M(e.id)}" tabindex="0" role="button" aria-expanded="${t}">
+                    <span class="st-bgloader-group-title">${i}<span>${M(e.title)}</span></span>
                     <span class="st-bgloader-group-actions">${e.actionsHtml ?? ""}</span>
                     <i class="fa-solid fa-circle-chevron-down st-bgloader-group-chevron"></i>
                 </div>
@@ -1979,7 +1886,7 @@ class f {
    * Renders a single-select segmented pill control.
    */
   static renderSegmented(e) {
-    return qt(Ut(e));
+    return Ft(Nt(e));
   }
   static GROUP_STATE_KEY = "st_bgloader_group_state";
   /**
@@ -1996,39 +1903,39 @@ class f {
       i = {};
     }
     (() => {
-      for (const c of Array.from(e.querySelectorAll(".st-bgloader-group"))) {
-        const h = c.id;
+      for (const d of Array.from(e.querySelectorAll(".st-bgloader-group"))) {
+        const h = d.id;
         if (!h) continue;
         const l = i[h] ?? t[h] ?? !1;
-        c.dataset.open = String(l);
-        const u = c.querySelector(":scope > .st-bgloader-group-body");
+        d.dataset.open = String(l);
+        const u = d.querySelector(":scope > .st-bgloader-group-body");
         u && (u.hidden = !l);
-        const g = c.querySelector(":scope > .st-bgloader-group-head");
+        const g = d.querySelector(":scope > .st-bgloader-group-head");
         g && g.setAttribute("aria-expanded", String(l));
       }
     })();
-    const a = (c) => {
-      if (!e.contains(c)) return;
-      const h = c.parentElement, l = h?.id;
+    const a = (d) => {
+      if (!e.contains(d)) return;
+      const h = d.parentElement, l = h?.id;
       if (!h || !l) return;
       const u = h.dataset.open !== "true";
       h.dataset.open = String(u);
       const g = h.querySelector(":scope > .st-bgloader-group-body");
-      g && (g.hidden = !u), c.setAttribute("aria-expanded", String(u)), i[l] = u;
+      g && (g.hidden = !u), d.setAttribute("aria-expanded", String(u)), i[l] = u;
       try {
         localStorage.setItem(f.GROUP_STATE_KEY, JSON.stringify(i));
       } catch {
       }
-    }, r = (c) => {
-      const h = c.target, l = h?.closest(".st-bgloader-group-head");
+    }, n = (d) => {
+      const h = d.target, l = h?.closest(".st-bgloader-group-head");
       l && (h?.closest(".st-bgloader-group-actions") || a(l));
-    }, o = (c) => {
-      if (c.key !== "Enter" && c.key !== " ") return;
-      const h = c.target, l = h?.closest(".st-bgloader-group-head");
-      !l || !e.contains(l) || h?.closest(".st-bgloader-group-actions") || (c.preventDefault(), a(l));
+    }, o = (d) => {
+      if (d.key !== "Enter" && d.key !== " ") return;
+      const h = d.target, l = h?.closest(".st-bgloader-group-head");
+      !l || !e.contains(l) || h?.closest(".st-bgloader-group-actions") || (d.preventDefault(), a(l));
     };
-    return e.addEventListener("click", r), e.addEventListener("keydown", o), () => {
-      e.removeEventListener("click", r), e.removeEventListener("keydown", o);
+    return e.addEventListener("click", n), e.addEventListener("keydown", o), () => {
+      e.removeEventListener("click", n), e.removeEventListener("keydown", o);
     };
   }
   /**
@@ -2037,19 +1944,19 @@ class f {
    */
   static bindSegmented(e, t) {
     const i = (s) => {
-      const r = s.target?.closest(".st-bgloader-seg-btn");
-      if (!r || !e.contains(r)) return;
-      const o = r.closest(".st-bgloader-seg");
+      const n = s.target?.closest(".st-bgloader-seg-btn");
+      if (!n || !e.contains(n)) return;
+      const o = n.closest(".st-bgloader-seg");
       if (o) {
-        for (const c of Array.from(o.querySelectorAll(".st-bgloader-seg-btn")))
-          c.classList.toggle("active", c === r);
-        t(r.dataset.segValue ?? "");
+        for (const d of Array.from(o.querySelectorAll(".st-bgloader-seg-btn")))
+          d.classList.toggle("active", d === n);
+        t(n.dataset.segValue ?? "");
       }
     };
     return e.addEventListener("click", i), () => e.removeEventListener("click", i);
   }
 }
-class Vt {
+class qt {
   container = null;
   settings;
   callbacks;
@@ -2063,8 +1970,8 @@ class Vt {
     if (t) {
       const i = e || "默认";
       let s = "", a = 0;
-      for (const r of i)
-        r === "(" || r === "（" ? a++ : (r === ")" || r === "）") && a > 0 ? a-- : a === 0 && (s += r);
+      for (const n of i)
+        n === "(" || n === "（" ? a++ : (n === ")" || n === "）") && a > 0 ? a-- : a === 0 && (s += n);
       t.textContent = s.trim() || "默认";
     }
   }
@@ -2081,7 +1988,7 @@ class Vt {
     this.settings = e, this.syncMasterToggle(e.enabled);
   }
   render() {
-    const e = w.getInstance(), t = e.getExtensionsSettingsContainer();
+    const e = E.getInstance(), t = e.getExtensionsSettingsContainer();
     if (!t) {
       const h = new MutationObserver(() => {
         e.getExtensionsSettingsContainer() && (window.clearTimeout(l), h.disconnect(), this.render());
@@ -2094,7 +2001,7 @@ class Vt {
     i && i.remove();
     const s = document.createElement("div");
     s.id = "st_bgloader_container", s.className = "extension_container", s.setAttribute("data-extension-name", "ST-BgLoader");
-    const r = (this.activeMediaName || "默认").replace(/[\(\（][^\)\）]*[\)\）]/g, "").trim() || "默认", o = this.settings.enabled ?? !0, c = f.renderButton({
+    const n = (this.activeMediaName || "默认").replace(/[\(\（][^\)\）]*[\)\）]/g, "").trim() || "默认", o = this.settings.enabled ?? !0, d = f.renderButton({
       id: "st_bgloader_open_topbar_btn",
       icon: "fa-arrow-up-right-from-square",
       label: "打开设置",
@@ -2115,13 +2022,13 @@ class Vt {
                             </label>
                         </div>
                         <div class="st-bgloader-master-status">
-                            <span>背景: <strong id="st_bgloader_active_name">${S(r)}</strong></span>
+                            <span>背景: <strong id="st_bgloader_active_name">${M(n)}</strong></span>
                             <span class="st-bgloader-status-pill ${o ? "active" : ""}" id="st_bgloader_status_pill">
                                 ${o ? "已启用" : "已停用"}
                             </span>
                         </div>
                         <div class="st-bgloader-master-actions">
-                            ${c}
+                            ${d}
                         </div>
                     </div>
                 </div>
@@ -2135,18 +2042,18 @@ class Vt {
       const o = e.checked;
       this.settings.enabled = o, this.syncMasterToggle(o), this.callbacks.onMasterToggle(o);
     }), this.container.querySelector("#st_bgloader_open_topbar_btn")?.addEventListener("click", () => {
-      this.settings.enabled && w.getInstance().openBackgroundDrawer();
+      this.settings.enabled && E.getInstance().openBackgroundDrawer();
     });
-    const i = this.container.querySelector(".inline-drawer-toggle"), s = this.container.querySelector(".inline-drawer"), a = this.container.querySelector(".inline-drawer-content"), r = this.container.querySelector(".inline-drawer-icon");
-    if (i && s && a && r) {
+    const i = this.container.querySelector(".inline-drawer-toggle"), s = this.container.querySelector(".inline-drawer"), a = this.container.querySelector(".inline-drawer-content"), n = this.container.querySelector(".inline-drawer-icon");
+    if (i && s && a && n) {
       let o = !1;
       s.addEventListener("inline-drawer-toggle", () => {
         o = !0;
       });
-      const c = window.$ || window.jQuery;
-      if (typeof c == "function")
+      const d = window.$ || window.jQuery;
+      if (typeof d == "function")
         try {
-          c(s).on("inline-drawer-toggle", () => {
+          d(s).on("inline-drawer-toggle", () => {
             o = !0;
           });
         } catch {
@@ -2155,14 +2062,189 @@ class Vt {
         o = !1, window.setTimeout(() => {
           if (!o) {
             const h = a.style.display === "none" || window.getComputedStyle(a).display === "none";
-            a.style.display = h ? "block" : "none", r.classList.toggle("down", !h), r.classList.toggle("up", h), r.classList.toggle("fa-circle-chevron-down", !h), r.classList.toggle("fa-circle-chevron-up", h);
+            a.style.display = h ? "block" : "none", n.classList.toggle("down", !h), n.classList.toggle("up", h), n.classList.toggle("fa-circle-chevron-down", !h), n.classList.toggle("fa-circle-chevron-up", h);
           }
         }, 50);
       });
     }
   }
 }
-const zt = "st-bg-native-hidden";
+const Vt = {
+  default: {
+    id: "default",
+    name: "默认",
+    filters: { blur: 0, brightness: 100, opacity: 100, saturate: 100 }
+  },
+  cinema_dark: {
+    id: "cinema_dark",
+    name: "影院",
+    filters: { blur: 3, brightness: 75, opacity: 90, saturate: 95 }
+  },
+  cyberpunk: {
+    id: "cyberpunk",
+    name: "赛博",
+    filters: { blur: 0, brightness: 110, opacity: 100, saturate: 160 }
+  },
+  vintage_sepia: {
+    id: "vintage_sepia",
+    name: "复古",
+    filters: { blur: 1, brightness: 90, opacity: 90, saturate: 70 }
+  },
+  dreamy_bloom: {
+    id: "dreamy_bloom",
+    name: "梦幻",
+    filters: { blur: 6, brightness: 125, opacity: 95, saturate: 115 }
+  },
+  monochrome: {
+    id: "monochrome",
+    name: "黑白",
+    filters: { blur: 0, brightness: 100, opacity: 100, saturate: 0 }
+  }
+}, zt = [
+  { id: "off", label: "关闭", kind: "particles", defaults: {} },
+  { id: "rain", label: "雨水", kind: "particles", defaults: { density: "medium", speed: 1.2, opacity: 0.75, wind: 0.5 } },
+  { id: "snow", label: "飘雪", kind: "particles", defaults: { density: "medium", speed: 1, opacity: 0.85, wind: 0.3 } },
+  { id: "sakura", label: "落樱", kind: "particles", defaults: { density: "medium", speed: 1, opacity: 0.8, wind: 0.6 } },
+  { id: "cyber_motes", label: "微粒", kind: "particles", defaults: { density: "low", speed: 0.8, opacity: 0.7, wind: 0.2 } },
+  { id: "scanlines", label: "扫描线", kind: "overlay", defaults: { speed: 1, opacity: 0.35 } }
+], Ut = [
+  { id: "off", label: "关闭" },
+  { id: "rain", label: "雨声" },
+  { id: "fire", label: "壁炉" },
+  { id: "wind", label: "风声" }
+], Ht = [
+  { id: "off", label: "关闭" },
+  { id: "pulse", label: "脉冲", defaults: { color: "#4fa3d1", sensitivity: 1 } },
+  { id: "spectrum", label: "频谱", defaults: { color: "#4fa3d1", sensitivity: 1 } }
+], Gt = {
+  cyber_rain: {
+    id: "cyber_rain",
+    name: "雨夜",
+    presetId: "cyberpunk",
+    effect: { type: "rain", density: "high", speed: 1.3, opacity: 0.85, wind: 0.8 },
+    visualizer: { mode: "pulse", color: "#00f0ff", sensitivity: 1.2 },
+    parallax: { enabled: !0, intensity: 0.4 },
+    ambientSound: { type: "rain", volume: 0.5 },
+    isBuiltin: !0
+  },
+  cozy_fireplace: {
+    id: "cozy_fireplace",
+    name: "壁炉",
+    presetId: "vintage_sepia",
+    effect: { type: "cyber_motes", density: "low", speed: 0.8, opacity: 0.6, wind: 0.2 },
+    visualizer: { mode: "off", color: "#ffaa44", sensitivity: 1 },
+    parallax: { enabled: !1, intensity: 0.2 },
+    ambientSound: { type: "fire", volume: 0.6 },
+    isBuiltin: !0
+  },
+  sakura_shrine: {
+    id: "sakura_shrine",
+    name: "落樱",
+    presetId: "dreamy_bloom",
+    effect: { type: "sakura", density: "high", speed: 1, opacity: 0.8, wind: 0.6 },
+    visualizer: { mode: "off", color: "#ffb7c5", sensitivity: 1 },
+    parallax: { enabled: !0, intensity: 0.3 },
+    ambientSound: { type: "wind", volume: 0.4 },
+    isBuiltin: !0
+  },
+  winter_cabin: {
+    id: "winter_cabin",
+    name: "木屋",
+    presetId: "cinema_dark",
+    effect: { type: "snow", density: "high", speed: 1.1, opacity: 0.85, wind: 0.4 },
+    visualizer: { mode: "off", color: "#ffffff", sensitivity: 1 },
+    parallax: { enabled: !0, intensity: 0.3 },
+    ambientSound: { type: "wind", volume: 0.5 },
+    isBuiltin: !0
+  }
+};
+class jt {
+  filters = new Map(Object.entries(Vt));
+  effects = new Map(zt.map((e) => [e.id, e]));
+  ambients = new Map(Ut.map((e) => [e.id, e]));
+  visualizers = new Map(Ht.map((e) => [e.id, e]));
+  scenes = new Map(Object.entries(Gt));
+  registerFilterPreset(e) {
+    this.filters.set(e.id, { ...e, filters: { ...e.filters } });
+  }
+  getFilterPreset(e) {
+    const t = this.filters.get(e);
+    return t ? { ...t, filters: { ...t.filters } } : void 0;
+  }
+  listFilterPresets() {
+    return Array.from(this.filters.values()).map((e) => ({ ...e, filters: { ...e.filters } }));
+  }
+  getDefaultFilters() {
+    return { ...this.filters.get("default")?.filters ?? { blur: 0, brightness: 100, opacity: 100, saturate: 100 } };
+  }
+  registerEffectPreset(e) {
+    this.effects.set(e.id, { ...e, defaults: { ...e.defaults } });
+  }
+  getEffectPreset(e) {
+    return this.effects.get(e);
+  }
+  listEffectPresets() {
+    return Array.from(this.effects.values());
+  }
+  listEffectIds() {
+    return Array.from(this.effects.keys());
+  }
+  registerAmbientPreset(e) {
+    this.ambients.set(e.id, { ...e });
+  }
+  listAmbientPresets() {
+    return Array.from(this.ambients.values());
+  }
+  registerVisualizerPreset(e) {
+    this.visualizers.set(e.id, { ...e });
+  }
+  listVisualizerPresets() {
+    return Array.from(this.visualizers.values());
+  }
+  registerStagePreset(e) {
+    this.scenes.set(e.id, { ...e });
+  }
+  getStagePreset(e) {
+    return this.scenes.get(e);
+  }
+  hasBuiltinScene(e) {
+    return this.scenes.get(e)?.isBuiltin === !0;
+  }
+  listStagePresets() {
+    const e = {};
+    for (const [t, i] of this.scenes.entries())
+      e[t] = { ...i };
+    return e;
+  }
+}
+const T = new jt(), Wt = [
+  { id: "fade", label: "淡入淡出", defaultDurationMs: 400 },
+  { id: "zoom_fade", label: "缩放淡入", defaultDurationMs: 450 },
+  { id: "blur_fade", label: "模糊淡入", defaultDurationMs: 450 },
+  { id: "slide_left", label: "向左滑动", defaultDurationMs: 400 },
+  { id: "slide_right", label: "向右滑动", defaultDurationMs: 400 }
+];
+class Kt {
+  transitions = new Map(
+    Wt.map((e) => [e.id, e])
+  );
+  register(e) {
+    this.transitions.set(e.id, { ...e });
+  }
+  get(e) {
+    return this.transitions.get(e);
+  }
+  has(e) {
+    return this.transitions.has(e);
+  }
+  list() {
+    return Array.from(this.transitions.values());
+  }
+  listIds() {
+    return Array.from(this.transitions.keys());
+  }
+}
+const K = new Kt(), Xt = "st-bg-native-hidden";
 class Ce {
   panel = null;
   hostDrawer = null;
@@ -2210,7 +2292,7 @@ class Ce {
   }
   /** Mounts the takeover panel into the host's #Backgrounds drawer */
   mount() {
-    const e = w.getInstance();
+    const e = E.getInstance();
     if (this.hostDrawer = e.getBackgroundDrawer(), !this.hostDrawer) {
       if (this.mountObserver) return;
       const i = new MutationObserver(() => {
@@ -2226,7 +2308,7 @@ class Ce {
   /** Restores the host drawer to its native state */
   unmount() {
     this.dropMountObserver(), this.searchDebounceTimer !== null && (window.clearTimeout(this.searchDebounceTimer), this.searchDebounceTimer = null), this.gridObserver?.disconnect(), this.gridObserver = null, this.lastGridItems = null, this.multiSelectMode = !1, this.selectedIds.clear(), this.panel && (this.panel.remove(), this.panel = null), this.hostDrawer && Array.from(this.hostDrawer.children).forEach((e) => {
-      e.classList.remove(zt);
+      e.classList.remove(Xt);
     });
   }
   dropMountObserver() {
@@ -2268,7 +2350,7 @@ class Ce {
                 <div id="st_tab_library" class="st-bgloader-tab-content ${this.activeTab === "library" ? "active" : ""}">
                     <div class="st-bgloader-toolbar-row">
                         <div class="st-bgloader-search-wrap">
-                            <input type="search" id="st_topbar_search" class="text_pole" placeholder="搜索..." value="${S(this.searchQuery)}" />
+                            <input type="search" id="st_topbar_search" class="text_pole" placeholder="搜索..." value="${M(this.searchQuery)}" />
                         </div>
                         ${f.renderSegmented({
       id: "st_topbar_type_seg",
@@ -2360,23 +2442,15 @@ class Ce {
                             <div class="st-bgloader-check-stack">
                                 ${f.renderCheckbox({ id: "st_bg_interactive", label: "背景交互", checked: this.settings.interactiveBackground })}
                             </div>
-                            <div class="st-bgloader-group-subtitle"><i class="fa-solid fa-eye"></i>毛玻璃</div>
-                            <div class="st-bgloader-check-stack">
-                                ${f.renderCheckbox({ id: "st_frosted_enabled", label: "启用", checked: this.settings.frostedChat.enabled })}
-                            </div>
-                            ${f.renderSlider({ id: "st_frosted_blur", valId: "st_frosted_blur_val", label: "模糊", min: 0, max: 25, step: 1, value: this.settings.frostedChat.blur, unit: "px" })}
-                            ${f.renderSlider({ id: "st_frosted_opacity", valId: "st_frosted_opacity_val", label: "不透明", min: 20, max: 100, step: 5, value: this.settings.frostedChat.opacity, unit: "%" })}
                             <div class="st-bgloader-group-subtitle"><i class="fa-solid fa-wand-magic-sparkles"></i>转场</div>
                             ${f.renderSelect({
         id: "st_transition_effect",
         label: "效果",
-        options: [
-          { value: "fade", label: "淡入", selected: this.settings.transitionEffect === "fade" },
-          { value: "zoom_fade", label: "缩放", selected: this.settings.transitionEffect === "zoom_fade" },
-          { value: "blur_fade", label: "柔焦", selected: this.settings.transitionEffect === "blur_fade" },
-          { value: "slide_left", label: "左移", selected: this.settings.transitionEffect === "slide_left" },
-          { value: "slide_right", label: "右移", selected: this.settings.transitionEffect === "slide_right" }
-        ]
+        options: K.list().map((t) => ({
+          value: t.id,
+          label: t.label,
+          selected: this.settings.transitionEffect === t.id
+        }))
       })}
                             ${f.renderSlider({ id: "st_transition_dur", valId: "st_transition_dur_val", label: "时长", min: 200, max: 1500, step: 50, value: this.settings.transitionDurationMs, unit: "ms" })}
                         `
@@ -2387,23 +2461,23 @@ class Ce {
       title: "氛围",
       icon: "fa-cloud-sun-rain",
       contentHtml: `
-                            <div class="st-bgloader-group-subtitle"><i class="fa-solid fa-cloud-sun-rain"></i>天气</div>
+                            <div class="st-bgloader-group-subtitle"><i class="fa-solid fa-sparkles"></i>特效</div>
                             ${f.renderSelect({
         id: "st_weather_type",
-        label: "天气",
-        options: F.map((t) => ({ value: t, label: dt[t], selected: this.settings.weather.type === t }))
+        label: "特效",
+        options: T.listEffectPresets().map((t) => ({ value: t.id, label: t.label, selected: this.settings.effect.type === t.id }))
       })}
                             ${f.renderSelect({
         id: "st_weather_density",
         label: "密度",
         options: [
-          { value: "low", label: "稀疏", selected: this.settings.weather.density === "low" },
-          { value: "medium", label: "适中", selected: this.settings.weather.density === "medium" },
-          { value: "high", label: "密集", selected: this.settings.weather.density === "high" }
+          { value: "low", label: "稀疏", selected: this.settings.effect.density === "low" },
+          { value: "medium", label: "适中", selected: this.settings.effect.density === "medium" },
+          { value: "high", label: "密集", selected: this.settings.effect.density === "high" }
         ]
       })}
-                            ${f.renderSlider({ id: "st_weather_speed", valId: "st_weather_speed_val", label: "速度", min: 5, max: 25, step: 1, value: Math.round(this.settings.weather.speed * 10), unit: "x" })}
-                            ${f.renderSlider({ id: "st_weather_opacity", valId: "st_weather_opacity_val", label: "不透明", min: 10, max: 100, step: 5, value: Math.round(this.settings.weather.opacity * 100), unit: "%" })}
+                            ${f.renderSlider({ id: "st_weather_speed", valId: "st_weather_speed_val", label: "速度", min: 5, max: 25, step: 1, value: Math.round(this.settings.effect.speed * 10), unit: "x" })}
+                            ${f.renderSlider({ id: "st_weather_opacity", valId: "st_weather_opacity_val", label: "不透明", min: 10, max: 100, step: 5, value: Math.round(this.settings.effect.opacity * 100), unit: "%" })}
                             <div class="st-bgloader-group-subtitle"><i class="fa-solid fa-chart-simple"></i>动效</div>
                             ${f.renderSelect({
         id: "st_visualizer_mode",
@@ -2471,39 +2545,6 @@ class Ce {
     })}
 
                     ${f.renderGroup({
-      id: "st_group_auto",
-      title: "自动化",
-      icon: "fa-bolt",
-      contentHtml: `
-                            <div class="st-bgloader-trigger-list" id="st_trigger_list"></div>
-                            <div class="st-bgloader-trigger-form" id="st_trigger_form" style="display: none;">
-                                ${f.renderSelect({
-        id: "st_trigger_type",
-        label: "类型",
-        options: [
-          { value: "character", label: "角色" },
-          { value: "chat", label: "聊天" },
-          { value: "regex", label: "正则" }
-        ]
-      })}
-                                <div class="st-bgloader-preset-row">
-                                    <label>规则:</label>
-                                    <input type="text" id="st_trigger_name" class="text_pole" placeholder="名称" />
-                                </div>
-                                <div class="st-bgloader-preset-row">
-                                    <label>匹配:</label>
-                                    <input type="text" id="st_trigger_pattern" class="text_pole" placeholder="匹配文本" />
-                                </div>
-                                <div class="st-bgloader-btn-row">
-                                    ${f.renderButton({ id: "st_trigger_confirm_btn", icon: "fa-check", label: "添加" })}
-                                    ${f.renderButton({ id: "st_trigger_cancel_btn", label: "取消" })}
-                                </div>
-                            </div>
-                            ${f.renderButton({ id: "st_trigger_add_btn", variant: "full", icon: "fa-plus", label: "添加" })}
-                        `
-    })}
-
-                    ${f.renderGroup({
       id: "st_group_system",
       title: "系统",
       icon: "fa-gear",
@@ -2543,8 +2584,8 @@ class Ce {
         const m = p.dataset.tab;
         if (!m) return;
         this.activeTab = m, this.panel?.querySelectorAll(".st-bgloader-tab-btn").forEach((_) => _.classList.remove("active")), p.classList.add("active"), this.panel?.querySelectorAll(".st-bgloader-tab-content").forEach((_) => _.classList.remove("active"));
-        const b = this.panel?.querySelector(`#st_tab_${m}`);
-        b && b.classList.add("active");
+        const y = this.panel?.querySelector(`#st_tab_${m}`);
+        y && y.classList.add("active");
       });
     }), this.panel.querySelector("#st_topbar_bg_vis_btn")?.addEventListener("click", () => {
       const m = !(this.callbacks.getBackgroundVisible?.() ?? this.settings.backgroundVisible ?? !0);
@@ -2552,7 +2593,7 @@ class Ce {
     }), this.panel.querySelector("#st_topbar_bg_clear_btn")?.addEventListener("click", () => {
       this.callbacks.onClearActiveBackground?.();
     }), this.panel.querySelector("#st_topbar_drawer_close")?.addEventListener("click", () => {
-      w.getInstance().closeBackgroundDrawer();
+      E.getInstance().closeBackgroundDrawer();
     });
     const s = this.panel.querySelector("#st_topbar_search");
     s?.addEventListener("input", () => {
@@ -2574,19 +2615,19 @@ class Ce {
     }), this.panel.querySelector("#st_multiselect_random_btn")?.addEventListener("click", () => {
       this.applyRandomSelected();
     }), this.panel.querySelector("#st_multiselect_exit_btn")?.addEventListener("click", () => this.setMultiSelectMode(!1));
-    const r = this.panel.querySelector("#st_topbar_scene_quick");
-    r?.addEventListener("change", () => {
-      r.value && this.callbacks.onSceneApplied?.(r.value);
+    const n = this.panel.querySelector("#st_topbar_scene_quick");
+    n?.addEventListener("change", () => {
+      n.value && this.callbacks.onSceneApplied?.(n.value);
     });
     const o = this.panel.querySelector("#st_topbar_sort");
     o?.addEventListener("change", () => {
       this.sortOrder = o.value || "name", this.settings.libraryView || (this.settings.libraryView = { sortOrder: "name", typeFilter: this.typeFilter }), this.settings.libraryView.sortOrder = this.sortOrder, this.save(), this.refreshMediaGrid();
     });
-    const c = this.panel.querySelector("#st_topbar_upload_toggle_btn"), h = this.panel.querySelector("#st_topbar_upload_box");
-    c?.addEventListener("click", () => {
+    const d = this.panel.querySelector("#st_topbar_upload_toggle_btn"), h = this.panel.querySelector("#st_topbar_upload_box");
+    d?.addEventListener("click", () => {
       if (!h) return;
       const p = h.style.display === "none";
-      h.style.display = p ? "block" : "none", c.classList.toggle("active", p);
+      h.style.display = p ? "block" : "none", d.classList.toggle("active", p);
     });
     const l = this.panel.querySelector("#st_bgloader_dropzone"), u = this.panel.querySelector("#st_bgloader_file_input");
     l?.addEventListener("click", () => u?.click()), l?.addEventListener("keydown", (p) => {
@@ -2601,144 +2642,136 @@ class Ce {
     }), u?.addEventListener("change", () => {
       u.files && u.files.length > 0 && this.handleFileUpload(u.files[0]);
     });
-    const g = this.panel.querySelector("#st_bgloader_url_btn"), d = this.panel.querySelector("#st_bgloader_url_input");
+    const g = this.panel.querySelector("#st_bgloader_url_btn"), c = this.panel.querySelector("#st_bgloader_url_input");
     g?.addEventListener("click", () => {
-      const p = d?.value.trim();
-      p && (this.handleUrlImport(p), d && (d.value = ""));
+      const p = c?.value.trim();
+      p && (this.handleUrlImport(p), c && (c.value = ""));
     }), this.bindSettingsFormEvents();
   }
   bindSettingsFormEvents() {
     if (!this.panel) return;
-    const e = (y, k, D, A) => {
-      this.panel && f.bindRafSlider(this.panel, y, k, D, A);
+    const e = (b, k, x, V) => {
+      this.panel && f.bindRafSlider(this.panel, b, k, x, V);
     };
-    e("st_filter_blur", "st_filter_blur_val", "px", (y) => {
-      this.settings.filters.blur = y, this.callbacks.onPresetChanged({ id: "custom", name: "Custom", filters: this.settings.filters }), this.save();
-    }), e("st_filter_brightness", "st_filter_brightness_val", "%", (y) => {
-      this.settings.filters.brightness = y, this.callbacks.onPresetChanged({ id: "custom", name: "Custom", filters: this.settings.filters }), this.save();
-    }), e("st_filter_opacity", "st_filter_opacity_val", "%", (y) => {
-      this.settings.filters.opacity = y, this.callbacks.onPresetChanged({ id: "custom", name: "Custom", filters: this.settings.filters }), this.save();
-    }), e("st_filter_saturate", "st_filter_saturate_val", "%", (y) => {
-      this.settings.filters.saturate = y, this.callbacks.onPresetChanged({ id: "custom", name: "Custom", filters: this.settings.filters }), this.save();
+    e("st_filter_blur", "st_filter_blur_val", "px", (b) => {
+      this.settings.filters.blur = b, this.callbacks.onPresetChanged({ id: "custom", name: "Custom", filters: this.settings.filters }), this.save();
+    }), e("st_filter_brightness", "st_filter_brightness_val", "%", (b) => {
+      this.settings.filters.brightness = b, this.callbacks.onPresetChanged({ id: "custom", name: "Custom", filters: this.settings.filters }), this.save();
+    }), e("st_filter_opacity", "st_filter_opacity_val", "%", (b) => {
+      this.settings.filters.opacity = b, this.callbacks.onPresetChanged({ id: "custom", name: "Custom", filters: this.settings.filters }), this.save();
+    }), e("st_filter_saturate", "st_filter_saturate_val", "%", (b) => {
+      this.settings.filters.saturate = b, this.callbacks.onPresetChanged({ id: "custom", name: "Custom", filters: this.settings.filters }), this.save();
     });
     const t = this.panel.querySelector("#st_bg_interactive");
     t?.addEventListener("change", () => {
       this.settings.interactiveBackground = t.checked, this.callbacks.onInteractiveChanged(t.checked), this.save();
     });
     const i = this.panel.querySelector("#st_weather_type"), s = this.panel.querySelector("#st_weather_density"), a = () => {
-      i && (this.settings.weather.type = i.value), s && (this.settings.weather.density = s.value), this.callbacks.onWeatherChanged?.(this.settings.weather), this.save();
+      i && (this.settings.effect.type = i.value), s && (this.settings.effect.density = s.value), this.callbacks.onEffectChanged?.(this.settings.effect), this.save();
     };
-    i?.addEventListener("change", a), s?.addEventListener("change", a), e("st_weather_speed", "st_weather_speed_val", "x", (y) => {
-      this.settings.weather.speed = y / 10, this.callbacks.onWeatherChanged?.(this.settings.weather), this.save();
-    }), e("st_weather_opacity", "st_weather_opacity_val", "%", (y) => {
-      this.settings.weather.opacity = y / 100, this.callbacks.onWeatherChanged?.(this.settings.weather), this.save();
+    i?.addEventListener("change", a), s?.addEventListener("change", a), e("st_weather_speed", "st_weather_speed_val", "x", (b) => {
+      this.settings.effect.speed = b / 10, this.callbacks.onEffectChanged?.(this.settings.effect), this.save();
+    }), e("st_weather_opacity", "st_weather_opacity_val", "%", (b) => {
+      this.settings.effect.opacity = b / 100, this.callbacks.onEffectChanged?.(this.settings.effect), this.save();
     });
-    const r = this.panel.querySelector("#st_visualizer_mode");
-    r?.addEventListener("change", () => {
-      this.settings.visualizer.mode = r.value, this.callbacks.onVisualizerChanged?.(this.settings.visualizer), this.save();
-    }), e("st_visualizer_sens", "st_visualizer_sens_val", "x", (y) => {
-      this.settings.visualizer.sensitivity = y / 10, this.callbacks.onVisualizerChanged?.(this.settings.visualizer), this.save();
+    const n = this.panel.querySelector("#st_visualizer_mode");
+    n?.addEventListener("change", () => {
+      this.settings.visualizer.mode = n.value, this.callbacks.onVisualizerChanged?.(this.settings.visualizer), this.save();
+    }), e("st_visualizer_sens", "st_visualizer_sens_val", "x", (b) => {
+      this.settings.visualizer.sensitivity = b / 10, this.callbacks.onVisualizerChanged?.(this.settings.visualizer), this.save();
     });
     const o = this.panel.querySelector("#st_parallax_enabled");
     o?.addEventListener("change", () => {
       this.settings.parallax.enabled = o.checked, this.callbacks.onParallaxChanged?.(this.settings.parallax), this.save();
-    }), e("st_parallax_intensity", "st_parallax_intensity_val", "", (y) => {
-      this.settings.parallax.intensity = y / 10, this.callbacks.onParallaxChanged?.(this.settings.parallax), this.save();
+    }), e("st_parallax_intensity", "st_parallax_intensity_val", "", (b) => {
+      this.settings.parallax.intensity = b / 10, this.callbacks.onParallaxChanged?.(this.settings.parallax), this.save();
     });
-    const c = this.panel.querySelector("#st_ambient_type");
-    c?.addEventListener("change", () => {
-      this.settings.ambientSound.type = c.value, this.callbacks.onAmbientSoundChanged?.(this.settings.ambientSound), this.save();
-    }), e("st_ambient_vol", "st_ambient_vol_val", "%", (y) => {
-      this.settings.ambientSound.volume = y / 100, this.callbacks.onAmbientSoundChanged?.(this.settings.ambientSound), this.save();
-    });
-    const h = this.panel.querySelector("#st_frosted_enabled");
-    h?.addEventListener("change", () => {
-      this.settings.frostedChat.enabled = h.checked, this.callbacks.onFrostedChatChanged?.(this.settings.frostedChat), this.save();
-    }), e("st_frosted_blur", "st_frosted_blur_val", "px", (y) => {
-      this.settings.frostedChat.blur = y, this.callbacks.onFrostedChatChanged?.(this.settings.frostedChat), this.save();
-    }), e("st_frosted_opacity", "st_frosted_opacity_val", "%", (y) => {
-      this.settings.frostedChat.opacity = y, this.callbacks.onFrostedChatChanged?.(this.settings.frostedChat), this.save();
-    });
-    const l = this.panel.querySelector("#st_transition_effect");
-    l?.addEventListener("change", () => {
-      this.settings.transitionEffect = l.value, this.callbacks.onTransitionChanged?.(this.settings.transitionEffect, this.settings.transitionDurationMs), this.save();
-    }), e("st_transition_dur", "st_transition_dur_val", "ms", (y) => {
-      this.settings.transitionDurationMs = y, this.callbacks.onTransitionChanged?.(this.settings.transitionEffect, this.settings.transitionDurationMs), this.save();
-    }), e("st_audio_volume", "st_audio_volume_val", "%", (y) => {
-      this.settings.volume = y / 100, this.save();
-    });
-    const u = this.panel.querySelector("#st_playback_mode");
-    u?.addEventListener("change", () => {
-      this.settings.playbackMode = u.value, this.callbacks.onPlaybackModeChanged(this.settings.playbackMode), this.save();
-    });
-    const g = this.panel.querySelector("#st_audio_mute");
-    g?.addEventListener("change", () => {
-      this.settings.muted = g.checked, this.save();
-    });
-    const d = this.panel.querySelector("#st_audio_muffle");
+    const d = this.panel.querySelector("#st_ambient_type");
     d?.addEventListener("change", () => {
-      this.settings.muffleBGM = d.checked, this.callbacks.onMuffleChanged?.(d.checked), this.save();
+      this.settings.ambientSound.type = d.value, this.callbacks.onAmbientSoundChanged?.(this.settings.ambientSound), this.save();
+    }), e("st_ambient_vol", "st_ambient_vol_val", "%", (b) => {
+      this.settings.ambientSound.volume = b / 100, this.callbacks.onAmbientSoundChanged?.(this.settings.ambientSound), this.save();
     });
-    const p = this.panel.querySelector("#st_bgm_auto_advance");
+    const h = this.panel.querySelector("#st_transition_effect");
+    h?.addEventListener("change", () => {
+      this.settings.transitionEffect = h.value, this.callbacks.onTransitionChanged?.(this.settings.transitionEffect, this.settings.transitionDurationMs), this.save();
+    }), e("st_transition_dur", "st_transition_dur_val", "ms", (b) => {
+      this.settings.transitionDurationMs = b, this.callbacks.onTransitionChanged?.(this.settings.transitionEffect, this.settings.transitionDurationMs), this.save();
+    }), e("st_audio_volume", "st_audio_volume_val", "%", (b) => {
+      this.settings.volume = b / 100, this.save();
+    });
+    const l = this.panel.querySelector("#st_playback_mode");
+    l?.addEventListener("change", () => {
+      this.settings.playbackMode = l.value, this.callbacks.onPlaybackModeChanged(this.settings.playbackMode), this.save();
+    });
+    const u = this.panel.querySelector("#st_audio_mute");
+    u?.addEventListener("change", () => {
+      this.settings.muted = u.checked, this.save();
+    });
+    const g = this.panel.querySelector("#st_audio_muffle");
+    g?.addEventListener("change", () => {
+      this.settings.muffleBGM = g.checked, this.callbacks.onMuffleChanged?.(g.checked), this.save();
+    });
+    const c = this.panel.querySelector("#st_bgm_auto_advance");
+    c?.addEventListener("change", () => {
+      this.settings.bgmAutoAdvance.enabled = c.checked;
+      const b = this.panel?.querySelector("#st_bgm_auto_advance_row");
+      b && (b.style.display = c.checked ? "" : "none"), this.save();
+    });
+    const p = this.panel.querySelector("#st_bgm_auto_advance_min");
     p?.addEventListener("change", () => {
-      this.settings.bgmAutoAdvance.enabled = p.checked;
-      const y = this.panel?.querySelector("#st_bgm_auto_advance_row");
-      y && (y.style.display = p.checked ? "" : "none"), this.save();
+      const b = Math.max(1, Math.min(60, Math.floor(Number(p.value) || 1)));
+      p.value = String(b), this.settings.bgmAutoAdvance.intervalSec = b * 60, this.save();
+    }), e("st_bgm_auto_advance_fade", "st_bgm_auto_advance_fade_val", " ms", (b) => {
+      this.settings.bgmAutoAdvance.fadeMs = b, this.save();
     });
-    const m = this.panel.querySelector("#st_bgm_auto_advance_min");
+    const m = this.panel.querySelector("#st_audio_blur");
     m?.addEventListener("change", () => {
-      const y = Math.max(1, Math.min(60, Math.floor(Number(m.value) || 1)));
-      m.value = String(y), this.settings.bgmAutoAdvance.intervalSec = y * 60, this.save();
-    }), e("st_bgm_auto_advance_fade", "st_bgm_auto_advance_fade_val", " ms", (y) => {
-      this.settings.bgmAutoAdvance.fadeMs = y, this.save();
+      this.settings.pauseOnBlur = m.checked, this.save();
     });
-    const b = this.panel.querySelector("#st_audio_blur");
-    b?.addEventListener("change", () => {
-      this.settings.pauseOnBlur = b.checked, this.save();
+    const y = this.panel.querySelector("#st_mini_player_toggle");
+    y?.addEventListener("change", () => {
+      this.settings.showMiniPlayer = y.checked, this.callbacks.onMiniPlayerToggle(y.checked), this.save();
     });
-    const _ = this.panel.querySelector("#st_mini_player_toggle");
+    const _ = this.panel.querySelector("#st_capsule_on_play");
     _?.addEventListener("change", () => {
-      this.settings.showMiniPlayer = _.checked, this.callbacks.onMiniPlayerToggle(_.checked), this.save();
+      this.settings.capsuleOnPlayOnly = _.checked, this.callbacks.onCapsuleOnPlayToggle?.(_.checked), this.save();
+    }), e("st_cache_quota", "st_cache_quota_val", " MB", (b) => {
+      this.settings.cacheQuotaMB = b, this.save();
     });
-    const v = this.panel.querySelector("#st_capsule_on_play");
+    const v = this.panel.querySelector("#st_cache_autoclean");
     v?.addEventListener("change", () => {
-      this.settings.capsuleOnPlayOnly = v.checked, this.callbacks.onCapsuleOnPlayToggle?.(v.checked), this.save();
-    }), e("st_cache_quota", "st_cache_quota_val", " MB", (y) => {
-      this.settings.cacheQuotaMB = y, this.save();
-    });
-    const M = this.panel.querySelector("#st_cache_autoclean");
-    M?.addEventListener("change", () => {
-      this.settings.lruAutoClean = M.checked, this.save();
+      this.settings.lruAutoClean = v.checked, this.save();
     }), this.panel.querySelector("#st_cache_clear_btn")?.addEventListener("click", async () => {
       await this.cacheManager.clearAll(), this.updateCacheStats(), this.refreshMediaGrid();
     }), this.panel.querySelector("#st_backup_export_btn")?.addEventListener("click", () => {
-      const y = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.settings, null, 2)), k = document.createElement("a");
-      k.setAttribute("href", y), k.setAttribute("download", `st-bgloader-backup-${Date.now()}.json`), document.body.appendChild(k), k.click(), k.remove();
-    }), this.panel.querySelector("#st_backup_import_file")?.addEventListener("change", (y) => {
-      const k = y.target.files?.[0];
+      const b = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.settings, null, 2)), k = document.createElement("a");
+      k.setAttribute("href", b), k.setAttribute("download", `st-bgloader-backup-${Date.now()}.json`), document.body.appendChild(k), k.click(), k.remove();
+    }), this.panel.querySelector("#st_backup_import_file")?.addEventListener("change", (b) => {
+      const k = b.target.files?.[0];
       if (!k) return;
-      const D = new FileReader();
-      D.onload = (A) => {
+      const x = new FileReader();
+      x.onload = (V) => {
         try {
-          const C = JSON.parse(A.target?.result);
-          this.settings = j({ ...this.settings, ...C }), this.save(), this.syncFormControls();
+          const I = JSON.parse(V.target?.result);
+          this.settings = W({ ...this.settings, ...I }), this.save(), this.syncFormControls();
         } catch {
-          w.getInstance().alertDialog("导入失败：不是有效的 JSON 配置文件");
+          E.getInstance().alertDialog("导入失败：不是有效的 JSON 配置文件");
         }
-      }, D.readAsText(k);
-    }), this.updatePresetSelect(), this.updateSceneSelect(), this.updateTriggersUI();
+      }, x.readAsText(k);
+    }), this.updatePresetSelect(), this.updateSceneSelect();
   }
   save() {
     this.callbacks.onSettingsChanged(this.settings);
   }
   syncFormControls() {
-    this.panel && (this.updateFilterSliders(), this.updateSettingsControls(), this.updatePresetSelect(), this.updateSceneSelect(), this.updateTriggersUI(), this.updateCacheStats(), this.updateCloudPanel());
+    this.panel && (this.updateFilterSliders(), this.updateSettingsControls(), this.updatePresetSelect(), this.updateSceneSelect(), this.updateCacheStats(), this.updateCloudPanel());
   }
   updateFilterSliders() {
     if (!this.panel) return;
     const e = (t, i, s, a) => {
-      const r = this.panel?.querySelector(`#${t}`), o = this.panel?.querySelector(`#${i}`);
-      r && (r.value = String(s)), o && (o.textContent = `${s}${a}`);
+      const n = this.panel?.querySelector(`#${t}`), o = this.panel?.querySelector(`#${i}`);
+      n && (n.value = String(s)), o && (o.textContent = `${s}${a}`);
     };
     e("st_filter_blur", "st_filter_blur_val", this.settings.filters.blur, "px"), e("st_filter_brightness", "st_filter_brightness_val", this.settings.filters.brightness, "%"), e("st_filter_opacity", "st_filter_opacity_val", this.settings.filters.opacity, "%"), e("st_filter_saturate", "st_filter_saturate_val", this.settings.filters.saturate, "%");
   }
@@ -2750,25 +2783,25 @@ class Ce {
    */
   updateSettingsControls() {
     if (!this.panel) return;
-    const e = (o, c) => {
+    const e = (o, d) => {
       const h = this.panel?.querySelector(`#${o}`);
-      h && (h.value = c);
-    }, t = (o, c, h, l) => {
-      const u = this.panel?.querySelector(`#${o}`), g = this.panel?.querySelector(`#${c}`);
+      h && (h.value = d);
+    }, t = (o, d, h, l) => {
+      const u = this.panel?.querySelector(`#${o}`), g = this.panel?.querySelector(`#${d}`);
       u && (u.value = String(h)), g && (g.textContent = `${h}${l}`);
-    }, i = (o, c) => {
+    }, i = (o, d) => {
       const h = this.panel?.querySelector(`#${o}`);
-      h && (h.checked = c);
+      h && (h.checked = d);
     };
-    e("st_weather_type", this.settings.weather.type), e("st_weather_density", this.settings.weather.density), t("st_weather_speed", "st_weather_speed_val", Math.round(this.settings.weather.speed * 10), "x"), t("st_weather_opacity", "st_weather_opacity_val", Math.round(this.settings.weather.opacity * 100), "%"), e("st_visualizer_mode", this.settings.visualizer.mode), t("st_visualizer_sens", "st_visualizer_sens_val", Math.round(this.settings.visualizer.sensitivity * 10), "x"), i("st_parallax_enabled", this.settings.parallax.enabled), t("st_parallax_intensity", "st_parallax_intensity_val", Math.round(this.settings.parallax.intensity * 10), ""), e("st_ambient_type", this.settings.ambientSound.type), t("st_ambient_vol", "st_ambient_vol_val", Math.round(this.settings.ambientSound.volume * 100), "%"), i("st_frosted_enabled", this.settings.frostedChat.enabled), t("st_frosted_blur", "st_frosted_blur_val", this.settings.frostedChat.blur, "px"), t("st_frosted_opacity", "st_frosted_opacity_val", this.settings.frostedChat.opacity, "%"), e("st_transition_effect", this.settings.transitionEffect), t("st_transition_dur", "st_transition_dur_val", this.settings.transitionDurationMs, "ms"), t("st_audio_volume", "st_audio_volume_val", Math.round(this.settings.volume * 100), "%"), e("st_playback_mode", this.settings.playbackMode), i("st_audio_mute", this.settings.muted), i("st_audio_muffle", this.settings.muffleBGM), i("st_audio_blur", this.settings.pauseOnBlur), i("st_bgm_auto_advance", this.settings.bgmAutoAdvance.enabled);
+    e("st_weather_type", this.settings.effect.type), e("st_weather_density", this.settings.effect.density), t("st_weather_speed", "st_weather_speed_val", Math.round(this.settings.effect.speed * 10), "x"), t("st_weather_opacity", "st_weather_opacity_val", Math.round(this.settings.effect.opacity * 100), "%"), e("st_visualizer_mode", this.settings.visualizer.mode), t("st_visualizer_sens", "st_visualizer_sens_val", Math.round(this.settings.visualizer.sensitivity * 10), "x"), i("st_parallax_enabled", this.settings.parallax.enabled), t("st_parallax_intensity", "st_parallax_intensity_val", Math.round(this.settings.parallax.intensity * 10), ""), e("st_ambient_type", this.settings.ambientSound.type), t("st_ambient_vol", "st_ambient_vol_val", Math.round(this.settings.ambientSound.volume * 100), "%"), e("st_transition_effect", this.settings.transitionEffect), t("st_transition_dur", "st_transition_dur_val", this.settings.transitionDurationMs, "ms"), t("st_audio_volume", "st_audio_volume_val", Math.round(this.settings.volume * 100), "%"), e("st_playback_mode", this.settings.playbackMode), i("st_audio_mute", this.settings.muted), i("st_audio_muffle", this.settings.muffleBGM), i("st_audio_blur", this.settings.pauseOnBlur), i("st_bgm_auto_advance", this.settings.bgmAutoAdvance.enabled);
     const s = this.panel.querySelector("#st_bgm_auto_advance_row");
     s && (s.style.display = this.settings.bgmAutoAdvance.enabled ? "" : "none");
     const a = this.panel.querySelector("#st_bgm_auto_advance_min");
     a && (a.value = String(Math.max(1, Math.round(this.settings.bgmAutoAdvance.intervalSec / 60)))), t("st_bgm_auto_advance_fade", "st_bgm_auto_advance_fade_val", this.settings.bgmAutoAdvance.fadeMs, " ms"), i("st_mini_player_toggle", this.settings.showMiniPlayer), i("st_capsule_on_play", this.settings.capsuleOnPlayOnly), t("st_cache_quota", "st_cache_quota_val", this.settings.cacheQuotaMB, " MB"), i("st_cache_autoclean", this.settings.lruAutoClean), i("st_agent_tools_enable", this.settings.agentToolsEnabled);
     for (const o of Array.from(this.panel.querySelectorAll("#st_topbar_type_seg .st-bgloader-seg-btn")))
       o.classList.toggle("active", o.dataset.segValue === this.typeFilter);
-    const r = this.panel?.querySelector("#st_topbar_sort");
-    r && (r.value = this.sortOrder);
+    const n = this.panel?.querySelector("#st_topbar_sort");
+    n && (n.value = this.sortOrder);
   }
   /**
    * rAF 合帧入口（L1-MR-9）：同一帧内到达的多次失效（上传→挂载→配额清扫的连发，
@@ -2788,7 +2821,7 @@ class Ce {
     const t = ++this.refreshGeneration;
     let i = await this.cacheManager.listMedia();
     if (t !== this.refreshGeneration) return;
-    if (this.typeFilter !== "all" && (i = i.filter((a) => this.typeFilter === "doc" ? a.type === "html" || a.type === "svg" : a.type === this.typeFilter)), this.searchQuery && (i = i.filter((a) => a.name.toLowerCase().includes(this.searchQuery))), this.sortOrder === "time" ? i.sort((a, r) => (r.addedTimestamp || 0) - (a.addedTimestamp || 0)) : this.sortOrder === "size" ? i.sort((a, r) => (r.size || 0) - (a.size || 0)) : i.sort((a, r) => a.name.localeCompare(r.name)), this.lastGridItems = i, i.length === 0) {
+    if (this.typeFilter !== "all" && (i = i.filter((a) => this.typeFilter === "doc" ? a.type === "html" || a.type === "svg" : a.type === this.typeFilter)), this.searchQuery && (i = i.filter((a) => a.name.toLowerCase().includes(this.searchQuery))), this.sortOrder === "time" ? i.sort((a, n) => (n.addedTimestamp || 0) - (a.addedTimestamp || 0)) : this.sortOrder === "size" ? i.sort((a, n) => (n.size || 0) - (a.size || 0)) : i.sort((a, n) => a.name.localeCompare(n.name)), this.lastGridItems = i, i.length === 0) {
       e.innerHTML = `
                 <div class="st-bgloader-empty-state">
                     <i class="fa-solid fa-folder-open fa-2x"></i>
@@ -2800,23 +2833,23 @@ class Ce {
     e.innerHTML = "";
     const s = document.createDocumentFragment();
     if (i.forEach((a) => {
-      const r = document.createElement("div"), o = this.settings.activeMediaId === a.id;
-      r.className = `st-bgloader-media-card ${o ? "active" : ""}`, r.title = a.name, r.dataset.itemId = a.id;
-      let c = "fa-file-image";
-      a.type === "video" && (c = "fa-file-video"), a.type === "audio" && (c = "fa-file-audio"), (a.type === "html" || a.type === "svg") && (c = "fa-file-code");
-      const h = a.type === "image" ? `<div class="st-bgloader-card-img" data-lazy-image="${S(a.url)}"></div>` : a.type === "video" ? `<div class="st-bgloader-card-img st-bgloader-card-img-pending" data-lazy-thumb="${S(a.id)}"></div>` : `<div class="st-bgloader-card-icon"><i class="fa-solid ${c} fa-2x"></i></div>`, l = a.name.replace(/[\(\（][^\)\）]*[\)\）]/g, "").trim() || a.name;
-      r.innerHTML = `
+      const n = document.createElement("div"), o = this.settings.activeMediaId === a.id;
+      n.className = `st-bgloader-media-card ${o ? "active" : ""}`, n.title = a.name, n.dataset.itemId = a.id;
+      let d = "fa-file-image";
+      a.type === "video" && (d = "fa-file-video"), a.type === "audio" && (d = "fa-file-audio"), (a.type === "html" || a.type === "svg") && (d = "fa-file-code");
+      const h = a.type === "image" ? `<div class="st-bgloader-card-img" data-lazy-image="${M(a.url)}"></div>` : a.type === "video" ? `<div class="st-bgloader-card-img st-bgloader-card-img-pending" data-lazy-thumb="${M(a.id)}"></div>` : `<div class="st-bgloader-card-icon"><i class="fa-solid ${d} fa-2x"></i></div>`, l = a.name.replace(/[\(\（][^\)\）]*[\)\）]/g, "").trim() || a.name;
+      n.innerHTML = `
                 ${h}
                 <div class="st-bgloader-card-info">
-                    <div class="st-bgloader-card-name">${S(l)}</div>
+                    <div class="st-bgloader-card-name">${M(l)}</div>
                     <div class="st-bgloader-card-meta">
                         <span class="st-bg-native-badge ${a.type}">${a.type.toUpperCase()}</span>
                         ${o ? '<span class="st-bgloader-active-tag"><i class="fa-solid fa-check"></i> 当前</span>' : ""}
                     </div>
                 </div>
-                <button type="button" class="st-bgloader-media-delete st-card-delete" title="删除" aria-label="删除 ${S(a.name)}"><i class="fa-solid fa-trash"></i></button>
-            `, r.querySelector(".st-card-delete")?.addEventListener("click", async (u) => {
-        if (u.stopPropagation(), await w.getInstance().confirmDialog("确认删除？")) {
+                <button type="button" class="st-bgloader-media-delete st-card-delete" title="删除" aria-label="删除 ${M(a.name)}"><i class="fa-solid fa-trash"></i></button>
+            `, n.querySelector(".st-card-delete")?.addEventListener("click", async (u) => {
+        if (u.stopPropagation(), await E.getInstance().confirmDialog("确认删除？")) {
           try {
             await this.cacheManager.deleteMedia(a.id), this.thumbCache.delete(a.id), await this.callbacks.onMediaDeleted(a.id);
           } catch (g) {
@@ -2824,15 +2857,15 @@ class Ce {
           }
           this.refreshMediaGrid(), this.updateCacheStats();
         }
-      }), r.addEventListener("click", () => {
+      }), n.addEventListener("click", () => {
         if (this.multiSelectMode) {
-          const u = r.dataset.itemId;
+          const u = n.dataset.itemId;
           if (!u) return;
-          this.selectedIds.has(u) ? this.selectedIds.delete(u) : this.selectedIds.add(u), this.syncCardSelection(r), this.syncMultiSelectCount();
+          this.selectedIds.has(u) ? this.selectedIds.delete(u) : this.selectedIds.add(u), this.syncCardSelection(n), this.syncMultiSelectCount();
           return;
         }
         this.reportMediaAction(this.callbacks.onMediaSelected(a), "应用媒体失败");
-      }), r.tabIndex = 0, r.setAttribute("role", "button"), r.setAttribute("aria-label", `应用媒体 ${a.name}`), r.addEventListener("keydown", (u) => {
+      }), n.tabIndex = 0, n.setAttribute("role", "button"), n.setAttribute("aria-label", `应用媒体 ${a.name}`), n.addEventListener("keydown", (u) => {
         const g = u.key;
         if (g === "Enter" || g === " ") {
           u.preventDefault(), this.reportMediaAction(this.callbacks.onMediaSelected(a), "应用媒体失败");
@@ -2840,10 +2873,10 @@ class Ce {
         }
         if (g !== "ArrowRight" && g !== "ArrowLeft" && g !== "ArrowUp" && g !== "ArrowDown") return;
         u.preventDefault();
-        const d = Array.from(e.querySelectorAll(".st-bgloader-media-card")), p = d.indexOf(r), m = getComputedStyle(e).gridTemplateColumns.split(" ").filter(Boolean).length || 1;
-        let b = p;
-        g === "ArrowRight" ? b = p + 1 : g === "ArrowLeft" ? b = p - 1 : g === "ArrowUp" ? b = p - m : b = p + m, b >= 0 && b < d.length && d[b].focus();
-      }), s.appendChild(r);
+        const c = Array.from(e.querySelectorAll(".st-bgloader-media-card")), p = c.indexOf(n), m = getComputedStyle(e).gridTemplateColumns.split(" ").filter(Boolean).length || 1;
+        let y = p;
+        g === "ArrowRight" ? y = p + 1 : g === "ArrowLeft" ? y = p - 1 : g === "ArrowUp" ? y = p - m : y = p + m, y >= 0 && y < c.length && c[y].focus();
+      }), s.appendChild(n);
     }), e.appendChild(s), this.observeGridLazyLoad(e), this.multiSelectMode) {
       for (const a of Array.from(e.querySelectorAll(".st-bgloader-media-card")))
         this.syncCardSelection(a);
@@ -2883,13 +2916,13 @@ class Ce {
     const s = t.dataset.lazyThumb;
     if (!s) return;
     delete t.dataset.lazyThumb;
-    const a = this.lastGridItems?.find((r) => r.id === s);
-    a && this.getVideoThumbnail(a).then((r) => {
-      if (!r || !this.panel) return;
+    const a = this.lastGridItems?.find((n) => n.id === s);
+    a && this.getVideoThumbnail(a).then((n) => {
+      if (!n || !this.panel) return;
       const o = this.panel?.querySelector(
         `#st_bgloader_grid .st-bgloader-media-card[data-item-id="${CSS.escape(a.id)}"] .st-bgloader-card-img`
       );
-      o && (o.style.backgroundImage = `url('${r}')`, o.classList.remove("st-bgloader-card-img-pending"));
+      o && (o.style.backgroundImage = `url('${n}')`, o.classList.remove("st-bgloader-card-img-pending"));
     });
   }
   /** 多选批量模式切换（会话内视图态）：进出时同步操作条显隐与卡片角标。 */
@@ -2933,7 +2966,7 @@ class Ce {
   }
   async bulkDeleteSelected() {
     const e = Array.from(this.selectedIds);
-    if (e.length === 0 || !await w.getInstance().confirmDialog(`删除 ${e.length} 个媒体？`)) return;
+    if (e.length === 0 || !await E.getInstance().confirmDialog(`删除 ${e.length} 个媒体？`)) return;
     let i = 0;
     for (const s of e)
       try {
@@ -2941,7 +2974,7 @@ class Ce {
       } catch (a) {
         i++, console.error("[ST-BgLoader] 批量删除失败:", s, a);
       }
-    i > 0 && w.getInstance().alertDialog(`批量删除完成，失败 ${i} 个`), this.refreshMediaGrid(), this.updateCacheStats();
+    i > 0 && E.getInstance().alertDialog(`批量删除完成，失败 ${i} 个`), this.refreshMediaGrid(), this.updateCacheStats();
   }
   async getVideoThumbnail(e) {
     const t = this.thumbCache.get(e.id);
@@ -2950,8 +2983,8 @@ class Ce {
     if (i) return i;
     const s = this.makeVideoThumb(e).then((a) => {
       if (a && (this.thumbCache.delete(e.id), this.thumbCache.set(e.id, a), this.thumbCache.size > Ce.THUMB_CACHE_CAP)) {
-        const r = this.thumbCache.keys().next().value;
-        r !== void 0 && this.thumbCache.delete(r);
+        const n = this.thumbCache.keys().next().value;
+        n !== void 0 && this.thumbCache.delete(n);
       }
       return a;
     }).finally(() => this.thumbInflight.delete(e.id));
@@ -2961,15 +2994,15 @@ class Ce {
     return new Promise((t) => {
       let i = null, s = !1;
       const a = (l) => {
-        s || (s = !0, window.clearTimeout(r), i && (i.removeEventListener("loadeddata", o), i.removeEventListener("seeked", c), i.removeEventListener("error", h), i.removeAttribute("src"), i.load(), i.remove(), i = null), t(l));
-      }, r = window.setTimeout(() => a(null), 8e3), o = () => {
+        s || (s = !0, window.clearTimeout(n), i && (i.removeEventListener("loadeddata", o), i.removeEventListener("seeked", d), i.removeEventListener("error", h), i.removeAttribute("src"), i.load(), i.remove(), i = null), t(l));
+      }, n = window.setTimeout(() => a(null), 8e3), o = () => {
         try {
           const l = i && Number.isFinite(i.duration) ? Math.min(0.5, i.duration / 3) : 0.1;
           i.currentTime = l;
         } catch {
           a(null);
         }
-      }, c = () => {
+      }, d = () => {
         try {
           const l = document.createElement("canvas");
           l.width = 240, l.height = 135, l.getContext("2d").drawImage(i, 0, 0, 240, 135), a(l.toDataURL("image/jpeg", 0.6));
@@ -2978,13 +3011,13 @@ class Ce {
         }
       }, h = () => a(null);
       this.cacheManager.getMediaBlobUrl(e).then((l) => {
-        s || (i = document.createElement("video"), i.muted = !0, i.preload = "metadata", i.style.display = "none", i.addEventListener("loadeddata", o), i.addEventListener("seeked", c), i.addEventListener("error", h), document.body.appendChild(i), i.src = l);
+        s || (i = document.createElement("video"), i.muted = !0, i.preload = "metadata", i.style.display = "none", i.addEventListener("loadeddata", o), i.addEventListener("seeked", d), i.addEventListener("error", h), document.body.appendChild(i), i.src = l);
       }).catch(() => a(null));
     });
   }
   async handleFileUpload(e) {
     try {
-      const t = P(e.name), i = await this.cacheManager.saveMedia(
+      const t = R(e.name), i = await this.cacheManager.saveMedia(
         e,
         e.name,
         t,
@@ -2992,12 +3025,12 @@ class Ce {
       );
       this.callbacks.onMediaUploaded(i), this.refreshMediaGrid(), this.updateCacheStats();
     } catch (t) {
-      console.error("[ST-BgLoader] Upload failed:", t), w.getInstance().alertDialog(`上传失败: ${t.message}`);
+      console.error("[ST-BgLoader] Upload failed:", t), E.getInstance().alertDialog(`上传失败: ${t.message}`);
     }
   }
   async handleUrlImport(e) {
     try {
-      const t = e.substring(e.lastIndexOf("/") + 1).split("?")[0] || "remote_media", i = P(t), s = await this.cacheManager.saveMedia(
+      const t = e.substring(e.lastIndexOf("/") + 1).split("?")[0] || "remote_media", i = R(t), s = await this.cacheManager.saveMedia(
         new Blob([]),
         t,
         i,
@@ -3006,37 +3039,37 @@ class Ce {
       );
       this.callbacks.onMediaUploaded(s), this.refreshMediaGrid(), this.updateCacheStats();
     } catch (t) {
-      console.error("[ST-BgLoader] URL Import failed:", t), w.getInstance().alertDialog(`URL 导入失败: ${t.message}`);
+      console.error("[ST-BgLoader] URL Import failed:", t), E.getInstance().alertDialog(`URL 导入失败: ${t.message}`);
     }
   }
   updatePresetSelect() {
     const e = this.panel?.querySelector("#st_preset_select");
     if (!e) return;
-    e.innerHTML = "", Object.values(G).forEach((s) => {
+    e.innerHTML = "", T.listFilterPresets().forEach((s) => {
       const a = document.createElement("option");
       a.value = s.id, a.textContent = s.name, a.selected = this.settings.activePresetId === s.id, e.appendChild(a);
     }), Object.entries(this.settings.userPresets || {}).forEach(([s, a]) => {
-      const r = document.createElement("option");
-      r.value = s, r.textContent = `⭐ ${s}`, r.selected = this.settings.activePresetId === s, e.appendChild(r);
+      const n = document.createElement("option");
+      n.value = s, n.textContent = `⭐ ${s}`, n.selected = this.settings.activePresetId === s, e.appendChild(n);
     }), e.onchange = () => {
       const s = e.value;
       this.settings.activePresetId = s;
-      const a = G[s]?.filters || this.settings.userPresets?.[s];
+      const a = T.getFilterPreset(s)?.filters || this.settings.userPresets?.[s];
       a && (this.settings.filters = { ...a }, this.updateFilterSliders(), this.callbacks.onPresetChanged({ id: s, name: s, filters: this.settings.filters }), this.save());
     };
     const t = this.panel?.querySelector("#st_preset_save_btn");
     t && (t.onclick = async () => {
-      const s = await w.getInstance().promptDialog("预设名称");
+      const s = await E.getInstance().promptDialog("预设名称");
       s && (this.settings.userPresets || (this.settings.userPresets = {}), this.settings.userPresets[s] = { ...this.settings.filters }, this.settings.activePresetId = s, this.save(), this.updatePresetSelect());
     });
     const i = this.panel?.querySelector("#st_preset_del_btn");
     i && (i.onclick = () => {
       const s = e.value;
-      if (G[s]) {
-        w.getInstance().alertDialog("无法删除内置预设");
+      if (T.getFilterPreset(s)) {
+        E.getInstance().alertDialog("无法删除内置预设");
         return;
       }
-      this.settings.userPresets?.[s] && (delete this.settings.userPresets[s], this.settings.activePresetId = "default", this.settings.filters = { ...G.default.filters }, this.updateFilterSliders(), this.save(), this.updatePresetSelect());
+      this.settings.userPresets?.[s] && (delete this.settings.userPresets[s], this.settings.activePresetId = "default", this.settings.filters = { ...T.getDefaultFilters() }, this.updateFilterSliders(), this.save(), this.updatePresetSelect());
     });
   }
   updateSceneSelect() {
@@ -3046,12 +3079,12 @@ class Ce {
           const u = document.createElement("option");
           u.value = "", u.textContent = l, h.appendChild(u);
         }
-        Object.values(se).forEach((u) => {
+        Object.values(T.listStagePresets()).forEach((u) => {
           const g = document.createElement("option");
           g.value = u.id, g.textContent = u.name, g.selected = this.settings.activeSceneId === u.id, h.appendChild(g);
         }), Object.entries(this.settings.scenes || {}).forEach(([u, g]) => {
-          const d = document.createElement("option");
-          d.value = u, d.textContent = `⭐ ${g.name}`, d.selected = this.settings.activeSceneId === u, h.appendChild(d);
+          const c = document.createElement("option");
+          c.value = u, c.textContent = `⭐ ${g.name}`, c.selected = this.settings.activeSceneId === u, h.appendChild(c);
         });
       }
     };
@@ -3063,26 +3096,25 @@ class Ce {
     });
     const a = this.panel?.querySelector("#st_scene_save_btn");
     a && (a.onclick = async () => {
-      const h = await w.getInstance().promptDialog("场景名称");
+      const h = await E.getInstance().promptDialog("场景名称");
       if (!h) return;
       const l = "scene_" + Date.now();
       this.settings.scenes || (this.settings.scenes = {}), this.settings.scenes[l] = {
         id: l,
         name: h,
         presetId: this.settings.activePresetId,
-        weather: { ...this.settings.weather },
+        effect: { ...this.settings.effect },
         visualizer: { ...this.settings.visualizer },
         parallax: { ...this.settings.parallax },
         ambientSound: { ...this.settings.ambientSound },
-        frostedChat: this.settings.frostedChat.enabled,
         isBuiltin: !1
       }, this.settings.activeSceneId = l, this.save(), this.updateSceneSelect();
     });
-    const r = this.panel?.querySelector("#st_scene_del_btn");
-    r && (r.onclick = () => {
+    const n = this.panel?.querySelector("#st_scene_del_btn");
+    n && (n.onclick = () => {
       const h = this.panel?.querySelector("#st_scene_select")?.value ?? "";
-      if (se[h]) {
-        w.getInstance().alertDialog("无法删除内置场景");
+      if (T.hasBuiltinScene(h)) {
+        E.getInstance().alertDialog("无法删除内置场景");
         return;
       }
       this.settings.scenes?.[h] && (delete this.settings.scenes[h], this.settings.activeSceneId = void 0, this.save(), this.updateSceneSelect());
@@ -3094,75 +3126,31 @@ class Ce {
       const l = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(h, null, 2)), u = document.createElement("a");
       u.setAttribute("href", l), u.setAttribute("download", `st-bgloader-scenes-${Date.now()}.json`), document.body.appendChild(u), u.click(), u.remove();
     });
-    const c = this.panel?.querySelector("#st_scene_import_file");
-    c && c.addEventListener("change", () => {
-      const h = c.files?.[0];
-      if (c.value = "", !h) return;
+    const d = this.panel?.querySelector("#st_scene_import_file");
+    d && d.addEventListener("change", () => {
+      const h = d.files?.[0];
+      if (d.value = "", !h) return;
       const l = new FileReader();
       l.onload = (u) => {
         let g;
         try {
           g = JSON.parse(u.target?.result);
         } catch {
-          w.getInstance().alertDialog("导入失败：不是有效的 JSON 文件");
+          E.getInstance().alertDialog("导入失败：不是有效的 JSON 文件");
           return;
         }
-        const d = this.callbacks.onScenesImport?.(g);
-        if (!d) {
-          w.getInstance().alertDialog("导入失败：场景文件格式不符");
+        const c = this.callbacks.onScenesImport?.(g);
+        if (!c) {
+          E.getInstance().alertDialog("导入失败：场景文件格式不符");
           return;
         }
         this.updateSceneSelect();
-        const p = `场景导入：新增 ${d.added} 更新 ${d.updated}` + (d.skipped ? ` 跳过 ${d.skipped}` : "");
+        const p = `场景导入：新增 ${c.added} 更新 ${c.updated}` + (c.skipped ? ` 跳过 ${c.skipped}` : "");
         try {
           window.toastr?.success(p);
         } catch {
         }
       }, l.readAsText(h);
-    });
-  }
-  updateTriggersUI() {
-    const e = this.panel?.querySelector("#st_trigger_list");
-    if (!e) return;
-    e.innerHTML = "";
-    const t = this.settings.triggerRules || [];
-    t.length === 0 ? e.innerHTML = '<div class="st-bgloader-dim-text">暂无规则</div>' : t.forEach((o, c) => {
-      const h = document.createElement("div");
-      h.className = "st-bgloader-trigger-row", h.innerHTML = `
-                    <input type="checkbox" ${o.enabled ? "checked" : ""} class="st-bgloader-trigger-check" />
-                    <span class="st-bgloader-trigger-badge">${o.type === "character" ? "角色" : o.type === "chat" ? "聊天" : "正则"}</span>
-                    <span class="st-bgloader-trigger-name">${S(o.name)}</span>
-                    <span class="st-bgloader-trigger-pattern">${S(o.pattern)}</span>
-                    <button type="button" class="menu_button menu_button_icon menu_button_danger st-bgloader-trigger-del"><i class="fa-solid fa-trash"></i></button>
-                `, h.querySelector(".st-bgloader-trigger-check")?.addEventListener("change", (l) => {
-        o.enabled = l.target.checked, this.save();
-      }), h.querySelector(".st-bgloader-trigger-del")?.addEventListener("click", () => {
-        this.settings.triggerRules.splice(c, 1), this.save(), this.updateTriggersUI();
-      }), e.appendChild(h);
-    });
-    const i = this.panel?.querySelector("#st_trigger_form"), s = this.panel?.querySelector("#st_trigger_add_btn"), a = this.panel?.querySelector("#st_trigger_cancel_btn"), r = this.panel?.querySelector("#st_trigger_confirm_btn");
-    s && i && (s.onclick = () => {
-      i.style.display = "block", s.style.display = "none";
-    }), a && i && s && (a.onclick = () => {
-      i.style.display = "none", s.style.display = "block";
-    }), r && i && s && (r.onclick = () => {
-      const o = this.panel?.querySelector("#st_trigger_type")?.value, c = this.panel?.querySelector("#st_trigger_name")?.value.trim(), h = this.panel?.querySelector("#st_trigger_pattern")?.value.trim();
-      if (!c || !h) {
-        w.getInstance().alertDialog("名称、匹配文本必填");
-        return;
-      }
-      const l = {
-        id: "trig_" + Date.now(),
-        name: c,
-        enabled: !0,
-        type: o,
-        pattern: h,
-        action: {
-          preset: this.settings.activePresetId,
-          weather: this.settings.weather.type
-        }
-      };
-      this.settings.triggerRules || (this.settings.triggerRules = []), this.settings.triggerRules.push(l), this.save(), this.updateTriggersUI(), i.style.display = "none", s.style.display = "block";
     });
   }
   async updateCacheStats() {
@@ -3187,8 +3175,8 @@ class Ce {
     e.innerHTML = '<span class="st-bgloader-success-text"><i class="fa-solid fa-cloud-check"></i> 云端就绪</span>';
   }
 }
-const J = "data-st-bg-augmented", qe = "data-st-bg-badge", me = "data-st-bg-current", z = "st-bg-takeover-selected", Ht = "custom_background", Gt = 3e4;
-class Wt {
+const Z = "data-st-bg-augmented", qe = "data-st-bg-badge", fe = "data-st-bg-current", G = "st-bg-takeover-selected", Qt = "custom_background", Yt = 3e4;
+class Jt {
   constructor(e) {
     this.onSelect = e;
   }
@@ -3261,7 +3249,7 @@ class Wt {
     if (this.level = "off", this.stopWaitingForSeams(), !this.active) return;
     this.active = !1, document.removeEventListener("click", this.onDocumentClickCapture, !0), this.gridObserver?.disconnect(), this.gridObserver = null, this.bgHostObserver?.disconnect(), this.bgHostObserver = null;
     const e = this.seams;
-    e && (e.menuContent.querySelectorAll(`[${qe}]`).forEach((t) => t.remove()), e.menuContent.querySelectorAll(`[${me}]`).forEach((t) => t.remove()), e.menuContent.querySelectorAll(`.${z}`).forEach((t) => t.classList.remove(z)), e.menuContent.querySelectorAll(`[${J}]`).forEach((t) => t.removeAttribute(J)), this.restoreNativeBackgroundImage(e.bgHost)), this.seams = null;
+    e && (e.menuContent.querySelectorAll(`[${qe}]`).forEach((t) => t.remove()), e.menuContent.querySelectorAll(`[${fe}]`).forEach((t) => t.remove()), e.menuContent.querySelectorAll(`.${G}`).forEach((t) => t.classList.remove(G)), e.menuContent.querySelectorAll(`[${Z}]`).forEach((t) => t.removeAttribute(Z)), this.restoreNativeBackgroundImage(e.bgHost)), this.seams = null;
   }
   setLevel(e) {
     if (e === "off") {
@@ -3284,12 +3272,12 @@ class Wt {
    */
   decorateGrid() {
     const e = this.seams;
-    !e || !this.active || (e.menuContent.querySelectorAll(`.bg_example[bgfile]:not([${J}])`).forEach((t) => {
-      t.setAttribute(J, "true"), this.addBadge(t);
+    !e || !this.active || (e.menuContent.querySelectorAll(`.bg_example[bgfile]:not([${Z}])`).forEach((t) => {
+      t.setAttribute(Z, "true"), this.addBadge(t);
     }), this.refreshSelection(this.activeFileName));
   }
   addBadge(e) {
-    const t = P(e.getAttribute("bgfile") || "");
+    const t = R(e.getAttribute("bgfile") || "");
     if (t === "image") return;
     const i = document.createElement("span");
     i.className = `st-bg-native-badge ${t}`, i.setAttribute(qe, "true"), i.textContent = t.toUpperCase(), e.appendChild(i);
@@ -3315,12 +3303,12 @@ class Wt {
     this.activeFileName = e;
     const t = this.seams;
     t && t.menuContent.querySelectorAll(".bg_example").forEach((i) => {
-      const s = !!e && i.getAttribute("bgfile") === e, a = i.classList.contains(z), r = i.querySelector(`[${me}]`);
-      if (s && !a && i.classList.add(z), !s && a && i.classList.remove(z), s && !r) {
+      const s = !!e && i.getAttribute("bgfile") === e, a = i.classList.contains(G), n = i.querySelector(`[${fe}]`);
+      if (s && !a && i.classList.add(G), !s && a && i.classList.remove(G), s && !n) {
         const o = document.createElement("span");
-        o.className = "st-bg-native-current", o.setAttribute(me, "true"), i.appendChild(o);
+        o.className = "st-bg-native-current", o.setAttribute(fe, "true"), i.appendChild(o);
       }
-      !s && r && r.remove();
+      !s && n && n.remove();
     });
   }
   /**
@@ -3349,7 +3337,7 @@ class Wt {
     const i = t.closest(".bg_example");
     if (!i || !this.shouldTakeOver(i, t)) return;
     const s = i.getAttribute("bgfile");
-    s && (e.preventDefault(), e.stopPropagation(), Promise.resolve(this.onSelect(s, P(s))).catch((a) => {
+    s && (e.preventDefault(), e.stopPropagation(), Promise.resolve(this.onSelect(s, R(s))).catch((a) => {
       console.error(`[ST-BgLoader] Failed to apply native background "${s}":`, a);
     }));
   };
@@ -3361,7 +3349,7 @@ class Wt {
    * line numbers are for the host version recorded in `research/st-native-evidence.md`.
    */
   shouldTakeOver(e, t) {
-    return !(document.querySelector("#Backgrounds.bg-selection-mode") || this.isChatBackgroundLocked() || t.closest(".jg-button, .bg_folder_tile, .mobile-only-menu-toggle") || e.getAttribute("custom") === "true" || this.level === "non-image" && P(e.getAttribute("bgfile") || "") === "image");
+    return !(document.querySelector("#Backgrounds.bg-selection-mode") || this.isChatBackgroundLocked() || t.closest(".jg-button, .bg_folder_tile, .mobile-only-menu-toggle") || e.getAttribute("custom") === "true" || this.level === "non-image" && R(e.getAttribute("bgfile") || "") === "image");
   }
   /**
    * Whether the current chat has a locked background.
@@ -3374,7 +3362,7 @@ class Wt {
    * refreshed only at certain moments, so the metadata is the authority.)
    */
   isChatBackgroundLocked() {
-    return !!window.SillyTavern?.getContext?.()?.chatMetadata?.[Ht];
+    return !!window.SillyTavern?.getContext?.()?.chatMetadata?.[Qt];
   }
   // ---------------------------------------------------------------- #bg1 layer
   /**
@@ -3422,7 +3410,7 @@ class Wt {
   waitForSeams() {
     this.seamWaitObserver || (this.seamWaitObserver = new MutationObserver(() => {
       !document.querySelector("#bg_menu_content") || !document.querySelector("#bg1") || (this.stopWaitingForSeams(), this.level !== "off" && this.start(this.level));
-    }), this.seamWaitObserver.observe(document.body, { childList: !0, subtree: !0 }), this.seamGiveUpTimer = window.setTimeout(() => this.stopWaitingForSeams(), Gt));
+    }), this.seamWaitObserver.observe(document.body, { childList: !0, subtree: !0 }), this.seamGiveUpTimer = window.setTimeout(() => this.stopWaitingForSeams(), Yt));
   }
   stopWaitingForSeams() {
     this.seamWaitObserver?.disconnect(), this.seamWaitObserver = null, this.seamGiveUpTimer !== null && (window.clearTimeout(this.seamGiveUpTimer), this.seamGiveUpTimer = null);
@@ -3437,7 +3425,7 @@ class Wt {
     ));
   }
 }
-class jt {
+class Zt {
   container = null;
   audioEngine;
   isVisible = !0;
@@ -3454,19 +3442,19 @@ class jt {
     i && i.remove();
     const s = document.createElement("div");
     s.id = "st_bg_mini_player", s.className = "st-bg-mini-player";
-    const a = this.audioEngine.getCurrentTrack(), o = (a ? a.name : "无音频").replace(/[\(\（][^\)\）]*[\)\）]/g, "").trim(), c = this.audioEngine.isPlaying(), h = this.audioEngine.getPlaybackMode(), l = this.isVisible && (!this.capsuleOnPlayOnly || c);
+    const a = this.audioEngine.getCurrentTrack(), o = (a ? a.name : "无音频").replace(/[\(\（][^\)\）]*[\)\）]/g, "").trim(), d = this.audioEngine.isPlaying(), h = this.audioEngine.getPlaybackMode(), l = this.isVisible && (!this.capsuleOnPlayOnly || d);
     s.classList.add(l ? "visible" : "hidden"), s.innerHTML = `
             <div class="st-bg-mini-capsule">
                 <button class="st-bg-mini-btn" id="st_mini_prev" title="上一曲" aria-label="上一曲">
                     <i class="fa-solid fa-backward-step"></i>
                 </button>
-                <button class="st-bg-mini-btn st-bg-mini-play" id="st_mini_play" title="${c ? "暂停" : "播放"}" aria-label="${c ? "暂停" : "播放"}">
-                    <i class="fa-solid ${c ? "fa-pause" : "fa-play"}"></i>
+                <button class="st-bg-mini-btn st-bg-mini-play" id="st_mini_play" title="${d ? "暂停" : "播放"}" aria-label="${d ? "暂停" : "播放"}">
+                    <i class="fa-solid ${d ? "fa-pause" : "fa-play"}"></i>
                 </button>
                 <button class="st-bg-mini-btn" id="st_mini_next" title="下一曲" aria-label="下一曲">
                     <i class="fa-solid fa-forward-step"></i>
                 </button>
-                <div class="st-bg-mini-track" id="st_mini_title" title="${S(o)}">${S(o)}</div>
+                <div class="st-bg-mini-track" id="st_mini_title" title="${M(o)}">${M(o)}</div>
                 <button class="st-bg-mini-btn st-bg-mini-mode" id="st_mini_mode" title="模式" aria-label="播放模式">
                     <i class="fa-solid ${this.getModeIcon(h)}"></i>
                 </button>
@@ -3529,16 +3517,29 @@ class jt {
     this.hideTimer !== null && (clearTimeout(this.hideTimer), this.hideTimer = null), this.unsubscribeTrack?.(), this.unsubscribeTrack = null, this.unsubscribePlayState?.(), this.unsubscribePlayState = null, this.container && (this.container.remove(), this.container = null);
   }
 }
-const Ue = 2, Ie = [
+const Ie = [
   // --- discovery ---
-  { method: "getApiVersion", category: "discovery", async: !1 },
   { method: "getCapabilities", category: "discovery", async: !1 },
   { method: "listMethods", category: "discovery", async: !1 },
+  { method: "listPresets", category: "discovery", async: !1 },
+  // --- stage ---
+  { method: "mountLayer", category: "stage", async: !0 },
+  { method: "updateLayer", category: "stage", async: !0 },
+  { method: "unmountLayer", category: "stage", async: !0 },
+  { method: "listLayers", category: "stage", async: !1 },
+  { method: "listProviders", category: "stage", async: !1 },
+  { method: "applyStageState", category: "stage", async: !0 },
+  { method: "exportStageState", category: "stage", async: !1 },
+  { method: "playEffect", category: "stage", async: !0 },
+  { method: "registerEffectPreset", category: "stage", async: !1 },
+  { method: "registerFilterPreset", category: "stage", async: !1 },
+  { method: "registerTransition", category: "stage", async: !1 },
   // --- background ---
   { method: "setBackground", category: "background", async: !0 },
   { method: "clearBackground", category: "background", async: !1 },
   { method: "setBackgroundVisible", category: "background", async: !1 },
   { method: "isBackgroundVisible", category: "background", async: !1 },
+  { method: "showTopbarDrawer", category: "background", async: !1 },
   // --- audio ---
   { method: "playBGM", category: "audio", async: !0 },
   { method: "stopBGM", category: "audio", async: !1 },
@@ -3555,17 +3556,15 @@ const Ue = 2, Ie = [
   { method: "setFilters", category: "effects", async: !1 },
   { method: "applyPreset", category: "effects", async: !1 },
   { method: "setInteractive", category: "effects", async: !1 },
-  { method: "setWeather", category: "effects", async: !1 },
-  { method: "getWeather", category: "effects", async: !1 },
+  { method: "setEffect", category: "effects", async: !1 },
+  { method: "getEffect", category: "effects", async: !1 },
+  { method: "cycleEffect", category: "effects", async: !1 },
   { method: "setVisualizer", category: "effects", async: !1 },
   { method: "getVisualizer", category: "effects", async: !1 },
   { method: "setParallax", category: "effects", async: !1 },
   { method: "setTransition", category: "effects", async: !1 },
   { method: "setAmbientSound", category: "effects", async: !1 },
   { method: "getAmbientSound", category: "effects", async: !1 },
-  { method: "setFrostedChat", category: "effects", async: !1 },
-  { method: "getFrostedChat", category: "effects", async: !1 },
-  { method: "cycleWeather", category: "effects", async: !1 },
   // --- scenes ---
   { method: "applyScene", category: "scenes", async: !1 },
   { method: "saveCurrentScene", category: "scenes", async: !1 },
@@ -3573,10 +3572,6 @@ const Ue = 2, Ie = [
   { method: "deleteScene", category: "scenes", async: !1 },
   { method: "exportScenes", category: "scenes", async: !1 },
   { method: "importScenes", category: "scenes", async: !1 },
-  // --- triggers ---
-  { method: "addTriggerRule", category: "triggers", async: !1 },
-  { method: "removeTriggerRule", category: "triggers", async: !1 },
-  { method: "getTriggerRules", category: "triggers", async: !1 },
   // --- media ---
   { method: "getMediaList", category: "media", async: !0 },
   { method: "uploadMedia", category: "media", async: !0 },
@@ -3585,8 +3580,6 @@ const Ue = 2, Ie = [
   { method: "getMediaUrl", category: "media", async: !0 },
   { method: "getActiveMedia", category: "media", async: !0 },
   { method: "preloadMedia", category: "media", async: !0 },
-  // --- background（补充：程序化开合顶栏抽屉） ---
-  { method: "showTopbarDrawer", category: "background", async: !1 },
   // --- playlist ---
   { method: "getPlaylist", category: "playlist", async: !1 },
   { method: "setPlaybackMode", category: "playlist", async: !1 },
@@ -3605,52 +3598,52 @@ const Ue = 2, Ie = [
   { method: "getVisualizerData", category: "visualizer", async: !1 },
   // --- state ---
   { method: "getPlaybackState", category: "state", async: !1 }
-], Kt = new Set(Ie.map((n) => n.method)), Xt = Ie.map((n) => n.method);
-function Qt(n) {
-  return typeof n == "string" && Kt.has(n);
+], ei = new Set(Ie.map((r) => r.method)), ti = Ie.map((r) => r.method);
+function ii(r) {
+  return typeof r == "string" && ei.has(r);
 }
-function Yt() {
-  const n = {};
+function si() {
+  const r = {};
   for (const e of Ie)
-    (n[e.category] ??= []).push(e.method);
-  return n;
+    (r[e.category] ??= []).push(e.method);
+  return r;
 }
-const Ve = ["loop", "single", "shuffle"], ze = "st-bgloader-scenes", He = 1;
-function Be(n) {
-  return typeof n == "object" && n !== null && !Array.isArray(n);
+const Ve = ["loop", "single", "shuffle"], ze = "st-bgloader-scenes", Ue = 1;
+function Be(r) {
+  return typeof r == "object" && r !== null && !Array.isArray(r);
 }
-function Z(n, e) {
-  const t = n[e];
+function ee(r, e) {
+  const t = r[e];
   return typeof t == "string" && t.length > 0 ? t : void 0;
 }
-function H(n, e) {
-  const t = n[e];
+function z(r, e) {
+  const t = r[e];
   return Be(t) ? t : void 0;
 }
-function Jt(n) {
-  if (!Be(n)) return null;
-  const e = typeof n.id == "string" ? n.id.trim() : "";
+function ai(r) {
+  if (!Be(r)) return null;
+  const e = typeof r.id == "string" ? r.id.trim() : "";
   if (!e) return null;
-  const t = typeof n.name == "string" && n.name.trim().length > 0 ? n.name.trim() : e, i = { id: e, name: t }, s = Z(n, "mediaId");
+  const t = typeof r.name == "string" && r.name.trim().length > 0 ? r.name.trim() : e, i = { id: e, name: t }, s = ee(r, "mediaId");
   s && (i.mediaId = s);
-  const a = Z(n, "mediaUrl");
+  const a = ee(r, "mediaUrl");
   a && (i.mediaUrl = a);
-  const r = Z(n, "bgmUrl");
-  r && (i.bgmUrl = r);
-  const o = Z(n, "presetId");
+  const n = ee(r, "bgmUrl");
+  n && (i.bgmUrl = n);
+  const o = ee(r, "presetId");
   o && (i.presetId = o);
-  const c = H(n, "filters");
-  c && (i.filters = c);
-  const h = H(n, "weather");
-  h && (i.weather = h);
-  const l = H(n, "visualizer");
+  const d = z(r, "filters");
+  d && (i.filters = d);
+  const h = z(r, "effect") ?? z(r, "weather");
+  h && (i.effect = h);
+  const l = z(r, "visualizer");
   l && (i.visualizer = l);
-  const u = H(n, "parallax");
+  const u = z(r, "parallax");
   u && typeof u.enabled == "boolean" && typeof u.intensity == "number" && (i.parallax = { enabled: u.enabled, intensity: u.intensity });
-  const g = H(n, "ambientSound");
-  return g && (i.ambientSound = g), typeof n.frostedChat == "boolean" && (i.frostedChat = n.frostedChat), i;
+  const g = z(r, "ambientSound");
+  return g && (i.ambientSound = g), i;
 }
-class Zt {
+class ni {
   ext;
   eventListeners = /* @__PURE__ */ new Map();
   /** PostMessageBridge 在位标志（getCapabilities 上报用；由桥自身置位）。 */
@@ -3674,12 +3667,12 @@ class Zt {
    * reference after every reload — finding A2). Choose `saveToLibrary: true` to keep it.
    */
   async setBackground(e, t) {
-    let s = (await this.ext.getCacheManager().listMedia()).find((r) => r.id === e || r.name === e || r.url === e || r.cacheKey === e), a = !1;
+    let s = (await this.ext.getCacheManager().listMedia()).find((n) => n.id === e || n.name === e || n.url === e || n.cacheKey === e), a = !1;
     if (!s) {
-      const r = t?.name || e.split("/").pop()?.split("?")[0] || "remote_background", o = t?.type || P(e);
-      t?.saveToLibrary ? s = await this.ext.getCacheManager().saveMedia(new Blob([]), r, o, "url", e) : (a = !0, s = {
+      const n = t?.name || e.split("/").pop()?.split("?")[0] || "remote_background", o = t?.type || R(e);
+      t?.saveToLibrary ? s = await this.ext.getCacheManager().saveMedia(new Blob([]), n, o, "url", e) : (a = !0, s = {
         id: "custom_" + Date.now(),
-        name: r,
+        name: n,
         type: o,
         source: "url",
         url: e,
@@ -3713,12 +3706,12 @@ class Zt {
    */
   async playBGM(e, t) {
     typeof t?.volume == "number" && this.setVolume(t.volume);
-    let s = (await this.ext.getCacheManager().listMedia()).find((r) => r.id === e || r.name === e || r.url === e || r.cacheKey === e);
+    let s = (await this.ext.getCacheManager().listMedia()).find((n) => n.id === e || n.name === e || n.url === e || n.cacheKey === e);
     if (!s) {
-      const r = t?.title || e.split("/").pop()?.split("?")[0] || "BGM";
+      const n = t?.title || e.split("/").pop()?.split("?")[0] || "BGM";
       s = {
         id: "bgm_" + Date.now(),
-        name: r,
+        name: n,
         type: "audio",
         source: "url",
         url: e,
@@ -3793,29 +3786,75 @@ class Zt {
   }
   applyPreset(e) {
     const t = this.ext.getSettings();
-    let i = G[e]?.filters;
+    let i = T.getFilterPreset(e)?.filters;
     !i && t.userPresets[e] && (i = t.userPresets[e]), i ? (t.activePresetId = e, t.filters = { ...i }, this.ext.getMediaMount().applyFilters(i), this.ext.saveSettings(), this.emit("preset-change", e, i)) : console.warn(`[ST-BgLoader PublicAPI] Preset "${e}" not found.`);
   }
   setInteractive(e) {
     this.ext.getSettings().interactiveBackground = e, this.ext.getMediaMount().setInteractive(e), this.ext.saveSettings(), this.emit("interactive-change", e);
   }
   /**
-   * Atmospheric weather & particle FX
+   * Stage primitives & visual effects
    */
-  setWeather(e, t) {
-    let i;
-    if (typeof e == "string" ? i = {
-      ...this.ext.getSettings().weather,
-      type: e,
-      ...t || {}
-    } : i = { ...e }, !F.includes(i.type)) {
-      console.warn(`[ST-BgLoader PublicAPI] Ignored invalid weather type "${String(i.type)}".`);
-      return;
-    }
-    this.ext.getSettings().weather = i, this.ext.getAtmosphereFX().setWeather(i), this.ext.saveSettings(), this.emit("weather-change", i);
+  listPresets() {
+    return {
+      filters: T.listFilterPresets(),
+      effects: T.listEffectPresets(),
+      ambients: T.listAmbientPresets(),
+      visualizers: T.listVisualizerPresets(),
+      transitions: K.list(),
+      scenes: Object.values(T.listStagePresets())
+    };
   }
-  getWeather() {
-    return { ...this.ext.getSettings().weather };
+  registerEffectPreset(e) {
+    T.registerEffectPreset(e);
+  }
+  registerFilterPreset(e) {
+    T.registerFilterPreset(e);
+  }
+  registerTransition(e) {
+    K.register(e);
+  }
+  async mountLayer(e, t) {
+    await this.ext.getStage().mountLayer(e, t), this.emit("stage-change", this.ext.getStage().exportState());
+  }
+  async updateLayer(e, t) {
+    await this.ext.getStage().updateLayer(e, t), this.emit("stage-change", this.ext.getStage().exportState());
+  }
+  async unmountLayer(e) {
+    const t = await this.ext.getStage().unmountLayer(e);
+    return t && this.emit("stage-change", this.ext.getStage().exportState()), t;
+  }
+  listLayers() {
+    return this.ext.getStage().listLayers();
+  }
+  listProviders() {
+    return this.ext.getStage().listProviders();
+  }
+  async applyStageState(e) {
+    await this.ext.getStage().applyState(e), this.emit("stage-change", this.ext.getStage().exportState());
+  }
+  exportStageState() {
+    return this.ext.getStage().exportState();
+  }
+  async playEffect(e, t) {
+    await this.ext.getStage().playEffect(e, t);
+  }
+  setEffect(e, t) {
+    let i;
+    if (typeof e == "string") {
+      const s = T.getEffectPreset(e)?.defaults ?? {};
+      i = {
+        ...this.ext.getSettings().effect,
+        ...s,
+        type: e,
+        ...t || {}
+      };
+    } else
+      i = { ...e };
+    !i.type || typeof i.type != "string" || (this.ext.getSettings().effect = i, this.ext.getAtmosphereFX().setEffect(i), this.ext.saveSettings(), this.emit("effect-change", i));
+  }
+  getEffect() {
+    return { ...this.ext.getSettings().effect };
   }
   /**
    * Audio visualizer options
@@ -3847,18 +3886,6 @@ class Zt {
     this.ext.getSettings().transitionEffect = e, t !== void 0 && (this.ext.getSettings().transitionDurationMs = t), this.ext.getMediaMount().setTransition(e, this.ext.getSettings().transitionDurationMs), this.ext.saveSettings(), this.emit("transition-change", e, this.ext.getSettings().transitionDurationMs);
   }
   /**
-   * Trigger rule management
-   */
-  addTriggerRule(e) {
-    this.ext.getTriggerManager().addRule(e), this.ext.getSettings().triggerRules = this.ext.getTriggerManager().getRules(), this.ext.saveSettings(), this.emit("trigger-rules-change", this.ext.getSettings().triggerRules);
-  }
-  removeTriggerRule(e) {
-    this.ext.getTriggerManager().removeRule(e), this.ext.getSettings().triggerRules = this.ext.getTriggerManager().getRules(), this.ext.saveSettings(), this.emit("trigger-rules-change", this.ext.getSettings().triggerRules);
-  }
-  getTriggerRules() {
-    return this.ext.getTriggerManager().getRules();
-  }
-  /**
    * Ambient sound generator (procedural rain, fire, wind)
    */
   setAmbientSound(e, t) {
@@ -3870,20 +3897,6 @@ class Zt {
   }
   getAmbientSound() {
     return { ...this.ext.getSettings().ambientSound };
-  }
-  /**
-   * Frosted glass transparent chat bubbles UI
-   */
-  setFrostedChat(e, t) {
-    const i = {
-      enabled: e,
-      blur: t?.blur !== void 0 ? t.blur : this.ext.getSettings().frostedChat.blur,
-      opacity: t?.opacity !== void 0 ? t.opacity : this.ext.getSettings().frostedChat.opacity
-    };
-    this.ext.getSettings().frostedChat = i, this.ext.getFrostedGlassController().setOptions(i), this.ext.saveSettings(), this.emit("frosted-chat-change", i);
-  }
-  getFrostedChat() {
-    return { ...this.ext.getSettings().frostedChat };
   }
   /**
    * Audiovisual Scene Snapshots
@@ -3903,11 +3916,10 @@ class Zt {
       mediaId: i.activeMediaId || void 0,
       presetId: i.activePresetId,
       filters: { ...i.filters },
-      weather: { ...i.weather },
+      effect: { ...i.effect },
       visualizer: { ...i.visualizer },
       parallax: { ...i.parallax },
-      ambientSound: { ...i.ambientSound },
-      frostedChat: i.frostedChat.enabled
+      ambientSound: { ...i.ambientSound }
     };
     return t.saveScene(s), i.scenes = t.getUserScenes(), this.ext.saveSettings(), this.emit("scenes-change", t.getAllScenes()), s;
   }
@@ -3933,7 +3945,7 @@ class Zt {
     }
     return {
       format: ze,
-      version: He,
+      version: Ue,
       exportedAt: (/* @__PURE__ */ new Date()).toISOString(),
       scenes: i.map((s) => ({ ...s }))
     };
@@ -3946,27 +3958,26 @@ class Zt {
   importScenes(e) {
     if (!Be(e)) return null;
     const t = e;
-    if (t.format !== ze || t.version !== He || !Array.isArray(t.scenes)) return null;
+    if (t.format !== ze || t.version !== Ue || !Array.isArray(t.scenes)) return null;
     const i = this.ext.getSceneManager();
     if (!i) return null;
-    let s = 0, a = 0, r = 0;
+    let s = 0, a = 0, n = 0;
     for (const o of t.scenes) {
-      const c = Jt(o);
-      if (!c) {
-        r += 1;
+      const d = ai(o);
+      if (!d) {
+        n += 1;
         continue;
       }
-      const h = !!i.getScene(c.id);
-      i.saveScene(c), h ? a += 1 : s += 1;
+      const h = !!i.getScene(d.id);
+      i.saveScene(d), h ? a += 1 : s += 1;
     }
-    return s + a > 0 && (this.ext.getSettings().scenes = i.getUserScenes(), this.ext.saveSettings(), this.emit("scenes-change", i.getAllScenes())), { added: s, updated: a, skipped: r };
+    return s + a > 0 && (this.ext.getSettings().scenes = i.getUserScenes(), this.ext.saveSettings(), this.emit("scenes-change", i.getAllScenes())), { added: s, updated: a, skipped: n };
   }
-  /**
-   * Quick cycle through weather types
-   */
-  cycleWeather() {
-    const e = this.ext.getSettings().weather.type, t = (F.indexOf(e) + 1) % F.length, i = F[t];
-    return this.setWeather(i), i;
+  cycleEffect() {
+    const e = T.listEffectIds();
+    if (e.length === 0) return "off";
+    const t = this.ext.getSettings().effect.type, i = (e.indexOf(t) + 1) % e.length, s = e[i];
+    return this.setEffect(s), s;
   }
   getPlaybackState() {
     const e = this.ext.getSettings(), t = this.ext.getAudioEngine();
@@ -3980,7 +3991,7 @@ class Zt {
       activePresetId: e.activePresetId,
       filters: { ...e.filters },
       isInteractive: e.interactiveBackground,
-      weather: e.weather.type,
+      effect: e.effect.type,
       visualizerMode: e.visualizer.mode,
       parallaxEnabled: e.parallax.enabled,
       transitionEffect: e.transitionEffect,
@@ -3992,8 +4003,8 @@ class Zt {
   }
   async preloadMedia(e, t) {
     const i = Array.isArray(e) ? e : [e], s = [], a = t?.concurrency || 3;
-    let r = 0;
-    const o = [...i], c = Array.from({ length: Math.min(a, o.length) }, async () => {
+    let n = 0;
+    const o = [...i], d = Array.from({ length: Math.min(a, o.length) }, async () => {
       for (; o.length > 0; ) {
         const h = o.shift();
         try {
@@ -4013,31 +4024,23 @@ class Zt {
             error: l?.message || String(l)
           });
         }
-        r++, t?.onProgress?.(r, i.length, h), this.emit("preload-progress", r, i.length, h);
+        n++, t?.onProgress?.(n, i.length, h), this.emit("preload-progress", n, i.length, h);
       }
     });
-    return await Promise.all(c), this.emit("preload-complete", s), s;
+    return await Promise.all(d), this.emit("preload-complete", s), s;
   }
   // --- Discovery（发现接口：调用方特性检测用） ---
-  getApiVersion() {
-    let e = "unknown";
-    try {
-      const t = window.manifest;
-      t?.version && (e = t.version);
-    } catch {
-    }
-    return { api: Ue, plugin: e };
-  }
   getCapabilities() {
     return {
-      api: Ue,
       postMessageBridge: this.bridgeActive,
       eventChannels: ["bus", "eventSource", "customEvent"],
-      categories: Yt()
+      instantTriggers: ["global", "slash", "markup", "customEvent"],
+      providers: this.ext.getStage().listProviders(),
+      categories: si()
     };
   }
   listMethods() {
-    return Xt.slice();
+    return ti.slice();
   }
   // --- Media library management（媒体库管理端点） ---
   /**
@@ -4052,8 +4055,8 @@ class Zt {
     const s = (t || e.name || `upload_${Date.now()}`).trim();
     if (!s)
       throw new Error("INVALID_PARAMS: name 不能为空");
-    const a = i ?? P(s), r = await this.ext.getCacheManager().saveMedia(e, s, a, "server");
-    return this.emit("media-added", r), r;
+    const a = i ?? R(s), n = await this.ext.getCacheManager().saveMedia(e, s, a, "server");
+    return this.emit("media-added", n), n;
   }
   /**
    * 删除媒体条目并联动清理播放面（与顶栏抽屉 onMediaDeleted 同语义）：
@@ -4067,7 +4070,7 @@ class Zt {
     const s = this.ext.getAudioEngine();
     s.getCurrentTrack()?.id === e && s.stopTrack();
     const a = await t.listMedia();
-    return s.setPlaylist(a.filter((r) => r.type === "audio")), this.emit("media-deleted", e), !0;
+    return s.setPlaylist(a.filter((n) => n.type === "audio")), this.emit("media-deleted", e), !0;
   }
   async getMediaInfo(e) {
     this._assertId(e, "getMediaInfo");
@@ -4118,7 +4121,7 @@ class Zt {
   showTopbarDrawer(e) {
     if (typeof e != "boolean")
       throw new Error("INVALID_PARAMS: showTopbarDrawer(open) 需要 boolean");
-    const t = w.getInstance();
+    const t = E.getInstance();
     return e ? t.openBackgroundDrawer() : (t.closeBackgroundDrawer(), !0);
   }
   // --- Settings endpoints（设置读写端点） ---
@@ -4133,7 +4136,7 @@ class Zt {
   updateSettings(e) {
     if (!e || typeof e != "object" || Array.isArray(e))
       throw new Error("INVALID_PARAMS: updateSettings(patch) 需要 plain object");
-    const t = j({ ...this.ext.getSettings(), ...e });
+    const t = W({ ...this.ext.getSettings(), ...e });
     return this.ext.applyConvergedSettings(t), this.getSettings();
   }
   /** 导出设置快照（JSON 序列化安全，可直接存文件或发给 importSettings）。 */
@@ -4142,7 +4145,7 @@ class Zt {
   }
   /** 导入设置（整体替换，走 mergeSettings 收敛；非法 JSON 结构会静默回退默认值）。 */
   importSettings(e) {
-    const t = j(e);
+    const t = W(e);
     return this.ext.applyConvergedSettings(t), this.getSettings();
   }
   // --- Master switch（主开关端点；语义同 P2-5：关 = 视听同停） ---
@@ -4213,8 +4216,8 @@ class Zt {
       }
   }
 }
-const ye = "st-bgloader", Ge = 3e4, ei = 6e4, ti = 512, We = 16;
-class ii {
+const me = "st-bgloader", He = 3e4, ri = 6e4, oi = 512, Ge = 16;
+class li {
   api;
   handler = null;
   servedIds = /* @__PURE__ */ new Set();
@@ -4231,14 +4234,14 @@ class ii {
   }
   async handleMessage(e) {
     const t = e.data;
-    if (!t || typeof t != "object" || t.source !== ye || t.kind !== "request" || typeof t.id != "string" || t.id.length === 0 || this.servedIds.has(t.id)) return;
-    if (this.servedIds.add(t.id), this.servedIds.size > ti) {
-      const c = this.servedIds.values().next().value;
-      c !== void 0 && this.servedIds.delete(c);
+    if (!t || typeof t != "object" || t.source !== me || t.kind !== "request" || typeof t.id != "string" || t.id.length === 0 || this.servedIds.has(t.id)) return;
+    if (this.servedIds.add(t.id), this.servedIds.size > oi) {
+      const d = this.servedIds.values().next().value;
+      d !== void 0 && this.servedIds.delete(d);
     }
     const i = e.source;
     if (!i || typeof i.postMessage != "function") return;
-    if (!Qt(t.method)) {
+    if (!ii(t.method)) {
       this.respond(i, t.id, {
         error: {
           code: "UnknownMethod",
@@ -4255,36 +4258,36 @@ class ii {
       return;
     }
     const a = Array.isArray(t.params) ? t.params : [];
-    if (a.length > We) {
+    if (a.length > Ge) {
       this.respond(i, t.id, {
-        error: { code: "InvalidParams", message: `params 超过 ${We} 项上限` }
+        error: { code: "InvalidParams", message: `params 超过 ${Ge} 项上限` }
       });
       return;
     }
-    let r;
+    let n;
     const o = Promise.resolve(s.apply(this.api, a));
     o.catch(() => {
     });
     try {
-      r = await this.withTimeout(o, t.method);
-    } catch (c) {
+      n = await this.withTimeout(o, t.method);
+    } catch (d) {
       this.respond(i, t.id, {
         error: {
-          code: c instanceof Error && c.message.startsWith("INVALID_PARAMS") ? "InvalidParams" : "InvokeError",
-          message: c instanceof Error ? c.message : String(c)
+          code: d instanceof Error && d.message.startsWith("INVALID_PARAMS") ? "InvalidParams" : "InvokeError",
+          message: d instanceof Error ? d.message : String(d)
         }
       });
       return;
     }
-    this.subscribers.set(i, Date.now()), this.respond(i, t.id, { result: r === void 0 ? null : r });
+    this.subscribers.set(i, Date.now()), this.respond(i, t.id, { result: n === void 0 ? null : n });
   }
   /** 有界等待：任何方法 30s 内必须 settle，超时抛 BRIDGE_TIMEOUT（L1-MR-7）。 */
   withTimeout(e, t) {
     let i = null;
-    const s = new Promise((a, r) => {
+    const s = new Promise((a, n) => {
       i = setTimeout(
-        () => r(new Error(`BRIDGE_TIMEOUT: ${t} 超过 ${Ge}ms 未返回`)),
-        Ge
+        () => n(new Error(`BRIDGE_TIMEOUT: ${t} 超过 ${He}ms 未返回`)),
+        He
       );
     });
     return Promise.race([e, s]).finally(() => {
@@ -4293,7 +4296,7 @@ class ii {
   }
   respond(e, t, i) {
     try {
-      e.postMessage({ source: ye, kind: "response", id: t, ...i }, "*");
+      e.postMessage({ source: me, kind: "response", id: t, ...i }, "*");
     } catch (s) {
       console.warn("[ST-BgLoader PostMessageBridge] respond failed:", s);
     }
@@ -4303,18 +4306,18 @@ class ii {
     if (!this.handler) return;
     const i = Date.now();
     for (const [s, a] of this.subscribers) {
-      if (i - a > ei) {
+      if (i - a > ri) {
         this.subscribers.delete(s);
         continue;
       }
       try {
-        s.postMessage({ source: ye, kind: "event", event: e, args: t }, "*");
+        s.postMessage({ source: me, kind: "event", event: e, args: t }, "*");
       } catch {
       }
     }
   }
 }
-class si {
+class ci {
   canvas;
   ctx = null;
   parentEl = null;
@@ -4359,7 +4362,7 @@ class si {
   handleBackgroundVisibilityChange(e) {
     this.isBgHidden = !e, e ? !this.isTabHidden && this.currentOptions.type !== "off" && (this.canvas.style.display = "block", this.start()) : (this.stop(), this.canvas.style.display = "none");
   }
-  setWeather(e) {
+  setEffect(e) {
     this.currentOptions = { ...e }, this.scanlinePattern = null, this.currentOptions.type === "off" || this.isBgHidden || this.isTabHidden ? (this.stop(), this.canvas.style.display = "none", this.particles = [], this.ripples = [], this.ctx && this.ctx.clearRect(0, 0, this.width, this.height)) : (this.canvas.style.display = "block", this.initParticles(), this.start());
   }
   getParticleCount() {
@@ -4381,13 +4384,13 @@ class si {
       this.particles.push(this.createParticle(t, !0));
   }
   createParticle(e, t = !1) {
-    const i = t ? Math.random() * this.height : -20, s = Math.random() * (this.width + 400) - 200, a = this.currentOptions.speed, r = this.currentOptions.wind;
+    const i = t ? Math.random() * this.height : -20, s = Math.random() * (this.width + 400) - 200, a = this.currentOptions.speed, n = this.currentOptions.wind;
     switch (e) {
       case "rain":
         return {
           x: s,
           y: i,
-          vx: r * 3,
+          vx: n * 3,
           vy: (12 + Math.random() * 8) * a,
           size: 10 + Math.random() * 15,
           alpha: (0.3 + Math.random() * 0.4) * this.currentOptions.opacity
@@ -4396,7 +4399,7 @@ class si {
         return {
           x: s,
           y: i,
-          vx: r * 0.8 + (Math.random() - 0.5) * 0.5,
+          vx: n * 0.8 + (Math.random() - 0.5) * 0.5,
           vy: (1 + Math.random() * 2) * a,
           size: 2 + Math.random() * 3.5,
           alpha: (0.4 + Math.random() * 0.5) * this.currentOptions.opacity,
@@ -4406,7 +4409,7 @@ class si {
         return {
           x: s,
           y: i,
-          vx: r * 1.2 + (Math.random() - 0.5) * 0.8,
+          vx: n * 1.2 + (Math.random() - 0.5) * 0.8,
           vy: (1.2 + Math.random() * 2.2) * a,
           size: 8 + Math.random() * 6,
           alpha: (0.6 + Math.random() * 0.3) * this.currentOptions.opacity,
@@ -4419,7 +4422,7 @@ class si {
         return {
           x: Math.random() * this.width,
           y: t ? Math.random() * this.height : this.height + 20,
-          vx: (Math.random() - 0.5) * 1.5 + r * 0.5,
+          vx: (Math.random() - 0.5) * 1.5 + n * 0.5,
           vy: -(1.5 + Math.random() * 3) * a,
           size: 2 + Math.random() * 3.5,
           alpha: (0.5 + Math.random() * 0.5) * this.currentOptions.opacity,
@@ -4465,15 +4468,15 @@ class si {
         }), (a.y > this.height || a.x < -100 || a.x > this.width + 100) && (this.particles[s] = this.createParticle(t, !1));
       else if (t === "snow") {
         a.oscillationOffset = (a.oscillationOffset || 0) + 0.02;
-        const r = Math.sin(a.oscillationOffset) * 0.8;
-        a.x += a.vx + r, a.y += a.vy, e.beginPath(), e.arc(a.x, a.y, a.size, 0, Math.PI * 2), e.fillStyle = `rgba(255, 255, 255, ${a.alpha})`, e.fill(), (a.y > this.height || a.x < -50 || a.x > this.width + 50) && (this.particles[s] = this.createParticle(t, !1));
+        const n = Math.sin(a.oscillationOffset) * 0.8;
+        a.x += a.vx + n, a.y += a.vy, e.beginPath(), e.arc(a.x, a.y, a.size, 0, Math.PI * 2), e.fillStyle = `rgba(255, 255, 255, ${a.alpha})`, e.fill(), (a.y > this.height || a.x < -50 || a.x > this.width + 50) && (this.particles[s] = this.createParticle(t, !1));
       } else if (t === "sakura") {
         a.oscillationOffset = (a.oscillationOffset || 0) + 0.03, a.rotation = (a.rotation || 0) + (a.vRotation || 0.02);
-        const r = Math.sin(a.oscillationOffset) * 1.5;
-        a.x += a.vx + r, a.y += a.vy, e.save(), e.translate(a.x, a.y), e.rotate(a.rotation), e.beginPath(), e.ellipse(0, 0, a.size, a.size * 0.55, 0, 0, Math.PI * 2), e.fillStyle = `rgba(255, 183, 197, ${a.alpha})`, e.fill(), e.restore(), (a.y > this.height || a.x < -50 || a.x > this.width + 50) && (this.particles[s] = this.createParticle(t, !1));
+        const n = Math.sin(a.oscillationOffset) * 1.5;
+        a.x += a.vx + n, a.y += a.vy, e.save(), e.translate(a.x, a.y), e.rotate(a.rotation), e.beginPath(), e.ellipse(0, 0, a.size, a.size * 0.55, 0, 0, Math.PI * 2), e.fillStyle = `rgba(255, 183, 197, ${a.alpha})`, e.fill(), e.restore(), (a.y > this.height || a.x < -50 || a.x > this.width + 50) && (this.particles[s] = this.createParticle(t, !1));
       } else if (t === "cyber_motes") {
         a.life = (a.life || 0) + 1, a.x += a.vx, a.y += a.vy;
-        const r = a.life / (a.maxLife || 200), o = a.alpha * Math.sin(r * Math.PI);
+        const n = a.life / (a.maxLife || 200), o = a.alpha * Math.sin(n * Math.PI);
         e.save(), e.shadowBlur = 8, e.shadowColor = a.color || "#00f0ff", e.beginPath(), e.arc(a.x, a.y, a.size, 0, Math.PI * 2), e.fillStyle = a.color || "#00f0ff", e.globalAlpha = Math.max(0, o), e.fill(), e.restore(), (a.y < -20 || a.life && a.life > (a.maxLife || 200)) && (this.particles[s] = this.createParticle(t, !1));
       }
     }
@@ -4503,7 +4506,7 @@ class si {
     this.stop(), window.removeEventListener("resize", this.onWindowResize), this.resizeObserver && (this.resizeObserver.disconnect(), this.resizeObserver = null), this.canvas.parentElement && this.canvas.parentElement.removeChild(this.canvas), this.particles = [], this.ripples = [], this.scanlinePattern = null;
   }
 }
-class ai {
+class di {
   canvas;
   ctx = null;
   parentEl = null;
@@ -4598,32 +4601,32 @@ class ai {
     const i = this.currentOptions.mode, s = this.currentOptions.sensitivity;
     if (i === "pulse") {
       let a = 0;
-      const r = Math.min(12, this.dataArray.length);
-      for (let h = 0; h < r; h++)
+      const n = Math.min(12, this.dataArray.length);
+      for (let h = 0; h < n; h++)
         a += this.dataArray[h];
-      const o = a / r / 255, c = Math.pow(o, 2) * 0.35 * s;
+      const o = a / n / 255, d = Math.pow(o, 2) * 0.35 * s;
       if (this.pumpTargetEl) {
-        const h = 1 + c * 0.015;
+        const h = 1 + d * 0.015;
         this.pumpTargetEl.style.transform = `scale(${h})`, this.pumpTargetEl.style.transition = "transform 0.06s ease-out";
       }
     } else if (i === "spectrum") {
       if (!this.ctx) return;
       const a = this.ctx;
       a.clearRect(0, 0, this.width, this.height);
-      const r = this.dataArray.length, o = Math.max(3, this.width / r * 1.6);
-      let c = 0;
+      const n = this.dataArray.length, o = Math.max(3, this.width / n * 1.6);
+      let d = 0;
       const h = this.currentOptions.color || "#4fa3d1";
-      for (let l = 0; l < r; l++) {
+      for (let l = 0; l < n; l++) {
         const u = this.dataArray[l] / 255 * s, g = Math.min(this.height, u * (this.height - 10));
         if (g > 1) {
-          const d = a.createLinearGradient(0, this.height, 0, this.height - g);
-          d.addColorStop(0, `${h}22`), d.addColorStop(0.7, `${h}aa`), d.addColorStop(1, `${h}ff`), a.fillStyle = d;
+          const c = a.createLinearGradient(0, this.height, 0, this.height - g);
+          c.addColorStop(0, `${h}22`), c.addColorStop(0.7, `${h}aa`), c.addColorStop(1, `${h}ff`), a.fillStyle = c;
           const p = this.height - g;
           a.beginPath();
           const m = Math.min(o / 2, 3);
-          typeof a.roundRect == "function" ? a.roundRect(c, p, o - 1.5, g, [m, m, 0, 0]) : a.rect(c, p, o - 1.5, g), a.fill();
+          typeof a.roundRect == "function" ? a.roundRect(d, p, o - 1.5, g, [m, m, 0, 0]) : a.rect(d, p, o - 1.5, g), a.fill();
         }
-        if (c += o, c > this.width) break;
+        if (d += o, d > this.width) break;
       }
     }
   }
@@ -4631,7 +4634,7 @@ class ai {
     this.stop(), window.removeEventListener("resize", this.onResize), this.canvas.parentElement && this.canvas.parentElement.removeChild(this.canvas), this.pumpTargetEl && (this.pumpTargetEl.style.transform = "", this.pumpTargetEl.style.transition = "", this.pumpTargetEl = null);
   }
 }
-class ni {
+class hi {
   targetEl = null;
   options = {
     enabled: !1,
@@ -4655,8 +4658,8 @@ class ni {
   }
   onMouseMove = (e) => {
     if (!this.options.enabled) return;
-    const t = window.innerWidth / 2, i = window.innerHeight / 2, s = 30 * this.options.intensity, a = (e.clientX - t) / t, r = (e.clientY - i) / i;
-    this.targetX = a * s, this.targetY = r * s, this.isRunning || this.startLoop();
+    const t = window.innerWidth / 2, i = window.innerHeight / 2, s = 30 * this.options.intensity, a = (e.clientX - t) / t, n = (e.clientY - i) / i;
+    this.targetX = a * s, this.targetY = n * s, this.isRunning || this.startLoop();
   };
   enable() {
     this.listenerAttached || (window.addEventListener("mousemove", this.onMouseMove, { passive: !0 }), this.listenerAttached = !0), this.targetEl && (this.targetEl.style.willChange = "transform"), this.startLoop();
@@ -4685,103 +4688,7 @@ class ni {
     this.disable(), this.targetEl = null;
   }
 }
-class ri {
-  rules = [];
-  onTriggerCallback;
-  eventSourceUnlisteners = [];
-  lastTriggeredId = null;
-  lastTriggerTime = 0;
-  // MESSAGE_RECEIVED + CHARACTER_MESSAGE_RENDERED both evaluate every message; compiling
-  // each rule's RegExp per message is wasted work. null caches "known invalid".
-  regexCache = /* @__PURE__ */ new Map();
-  constructor(e = [], t) {
-    this.rules = [...e], this.onTriggerCallback = t;
-  }
-  setTriggerCallback(e) {
-    this.onTriggerCallback = e;
-  }
-  setRules(e) {
-    this.rules = [...e], this.regexCache.clear();
-  }
-  getRules() {
-    return this.rules;
-  }
-  addRule(e) {
-    this.rules.push(e), this.regexCache.clear();
-  }
-  removeRule(e) {
-    this.rules = this.rules.filter((t) => t.id !== e), this.regexCache.clear();
-  }
-  getRegex(e) {
-    if (this.regexCache.has(e))
-      return this.regexCache.get(e) ?? null;
-    try {
-      const t = new RegExp(e, "i");
-      return this.regexCache.set(e, t), t;
-    } catch (t) {
-      return console.warn(`[ST-BgLoader TriggerManager] Invalid regex pattern "${e}":`, t), this.regexCache.set(e, null), null;
-    }
-  }
-  evaluateCharacter(e) {
-    if (!e) return !1;
-    for (const t of this.rules)
-      if (!(!t.enabled || t.type !== "character") && t.pattern.toLowerCase().trim() === e.toLowerCase().trim())
-        return this.fireRule(t), !0;
-    return !1;
-  }
-  evaluateChat(e) {
-    if (!e) return !1;
-    for (const t of this.rules)
-      if (!(!t.enabled || t.type !== "chat") && t.pattern.trim() === e.trim())
-        return this.fireRule(t), !0;
-    return !1;
-  }
-  evaluateMessage(e) {
-    if (!e) return !1;
-    for (const t of this.rules) {
-      if (!t.enabled || t.type !== "regex") continue;
-      const i = this.getRegex(t.pattern);
-      if (i && i.test(e))
-        return this.fireRule(t), !0;
-    }
-    return !1;
-  }
-  fireRule(e) {
-    const t = Date.now();
-    this.lastTriggeredId === e.id && t - this.lastTriggerTime < 500 || (this.lastTriggeredId = e.id, this.lastTriggerTime = t, console.log(`[ST-BgLoader TriggerManager] Fired rule: "${e.name}" (${e.type})`), Promise.resolve(this.onTriggerCallback?.(e.action, e)).catch((i) => {
-      console.error(`[ST-BgLoader TriggerManager] Rule "${e.name}" failed:`, i);
-    }));
-  }
-  bindSillyTavernEvents(e, t) {
-    if (this.unbindEvents(), !e || typeof e.on != "function") return;
-    const i = (o) => {
-      typeof o == "string" ? this.evaluateMessage(o) : o && typeof o.mes == "string" && this.evaluateMessage(o.mes);
-    }, s = (o) => {
-      const c = typeof o == "string" ? o : o?.chatId || o?.id;
-      c && this.evaluateChat(String(c));
-    }, a = (o) => {
-      const c = typeof o == "string" ? o : o?.name || o?.avatar;
-      c && this.evaluateCharacter(String(c));
-    }, r = (o, c) => {
-      e.on(o, c), this.eventSourceUnlisteners.push(() => {
-        typeof e.removeListener == "function" ? e.removeListener(o, c) : typeof e.off == "function" ? e.off(o, c) : typeof e.removeEventListener == "function" && e.removeEventListener(o, c);
-      });
-    };
-    t ? (t.MESSAGE_RECEIVED && r(t.MESSAGE_RECEIVED, i), t.CHARACTER_MESSAGE_RENDERED && r(t.CHARACTER_MESSAGE_RENDERED, i), t.CHAT_CHANGED && r(t.CHAT_CHANGED, s), t.CHARACTER_PAGE_LOADED && r(t.CHARACTER_PAGE_LOADED, a)) : (r("message_received", i), r("character_message_rendered", i), r("chat_changed", s));
-  }
-  unbindEvents() {
-    for (const e of this.eventSourceUnlisteners)
-      try {
-        e();
-      } catch {
-      }
-    this.eventSourceUnlisteners = [];
-  }
-  destroy() {
-    this.unbindEvents(), this.rules = [], this.regexCache.clear(), this.onTriggerCallback = void 0;
-  }
-}
-class oi {
+class ui {
   ctx = null;
   gainNode = null;
   activeSource = null;
@@ -4859,15 +4766,15 @@ class oi {
    */
   startRain(e) {
     const t = 2 * e.sampleRate, i = e.createBuffer(1, t, e.sampleRate), s = i.getChannelData(0);
-    let a = 0, r = 0, o = 0, c = 0, h = 0, l = 0, u = 0;
+    let a = 0, n = 0, o = 0, d = 0, h = 0, l = 0, u = 0;
     for (let p = 0; p < t; p++) {
       const m = Math.random() * 2 - 1;
-      a = 0.99886 * a + m * 0.0555179, r = 0.99332 * r + m * 0.0750759, o = 0.969 * o + m * 0.153852, c = 0.8665 * c + m * 0.3104856, h = 0.55 * h + m * 0.5329522, l = -0.7616 * l - m * 0.016898, s[p] = (a + r + o + c + h + l + u + m * 0.5362) * 0.11, u = m * 0.115926;
+      a = 0.99886 * a + m * 0.0555179, n = 0.99332 * n + m * 0.0750759, o = 0.969 * o + m * 0.153852, d = 0.8665 * d + m * 0.3104856, h = 0.55 * h + m * 0.5329522, l = -0.7616 * l - m * 0.016898, s[p] = (a + n + o + d + h + l + u + m * 0.5362) * 0.11, u = m * 0.115926;
     }
     const g = e.createBufferSource();
     g.buffer = i, g.loop = !0;
-    const d = e.createBiquadFilter();
-    d.type = "lowpass", d.frequency.value = 1200, g.connect(d), d.connect(this.gainNode), g.start(0), this.activeSource = g;
+    const c = e.createBiquadFilter();
+    c.type = "lowpass", c.frequency.value = 1200, g.connect(c), c.connect(this.gainNode), g.start(0), this.activeSource = g;
   }
   /**
    * Synthesize Fire: Low rumble pink noise + stochastic crackle bursts
@@ -4889,73 +4796,31 @@ class oi {
       s[h] = Math.random() * 2 - 1;
     const a = e.createBufferSource();
     a.buffer = i, a.loop = !0;
-    const r = e.createBiquadFilter();
-    r.type = "bandpass", r.frequency.value = 400, r.Q.value = 3;
+    const n = e.createBiquadFilter();
+    n.type = "bandpass", n.frequency.value = 400, n.Q.value = 3;
     const o = e.createOscillator();
     o.frequency.value = 0.2;
-    const c = e.createGain();
-    c.gain.value = 250, o.connect(c), c.connect(r.frequency), a.connect(r), r.connect(this.gainNode), o.start(0), a.start(0), this.lfoOsc = o, this.activeSource = a;
+    const d = e.createGain();
+    d.gain.value = 250, o.connect(d), d.connect(n.frequency), a.connect(n), n.connect(this.gainNode), o.start(0), a.start(0), this.lfoOsc = o, this.activeSource = a;
   }
   destroy() {
     this.stop(), this.teardownInteractionListener(), this.ctx && (this.ctx.close().catch(() => {
     }), this.ctx = null), this.gainNode = null;
   }
 }
-class li {
-  styleEl = null;
-  options = {
-    enabled: !1,
-    blur: 10,
-    opacity: 75
-  };
-  constructor() {
-    this.initStyleTag();
-  }
-  initStyleTag() {
-    const e = "st-bgloader-frosted-style";
-    let t = document.getElementById(e);
-    t || (t = document.createElement("style"), t.id = e, document.head.appendChild(t)), this.styleEl = t, this.updateCss();
-  }
-  setOptions(e) {
-    this.options = { ...this.options, ...e }, this.apply();
-  }
-  getOptions() {
-    return { ...this.options };
-  }
-  updateCss() {
-    this.styleEl && (this.styleEl.textContent = `
-            .st-bgloader-frosted-active #chat,
-            .st-bgloader-frosted-active .mes_text,
-            .st-bgloader-frosted-active .mes {
-                background: rgba(18, 18, 24, var(--st-frosted-opacity, 0.75)) !important;
-                background: color-mix(in srgb, var(--st-bg-frosted-tint, #121218) calc(var(--st-frosted-opacity, 0.75) * 100%), transparent) !important;
-                backdrop-filter: blur(var(--st-frosted-blur, 10px)) !important;
-                -webkit-backdrop-filter: blur(var(--st-frosted-blur, 10px)) !important;
-                border: 1px solid var(--st-bg-frosted-border, rgba(255, 255, 255, 0.12)) !important;
-                transition: background 0.3s ease, backdrop-filter 0.3s ease !important;
-            }
-        `);
-  }
-  apply() {
-    const e = document.documentElement;
-    e.style.setProperty("--st-frosted-blur", `${this.options.blur}px`), e.style.setProperty("--st-frosted-opacity", `${(this.options.opacity / 100).toFixed(2)}`), this.options.enabled ? document.body.classList.add("st-bgloader-frosted-active") : document.body.classList.remove("st-bgloader-frosted-active");
-  }
-  destroy() {
-    document.body.classList.remove("st-bgloader-frosted-active"), this.styleEl && this.styleEl.parentElement && (this.styleEl.parentElement.removeChild(this.styleEl), this.styleEl = null);
-  }
-}
-class ci {
+class gi {
   userScenes = {};
   onApplySceneCallback;
-  constructor(e = {}, t) {
-    this.userScenes = { ...e }, this.onApplySceneCallback = t;
+  catalog;
+  constructor(e = {}, t, i = T) {
+    this.userScenes = { ...e }, this.onApplySceneCallback = t, this.catalog = i;
   }
   setUserScenes(e) {
     this.userScenes = { ...e };
   }
   getAllScenes() {
     return {
-      ...se,
+      ...this.catalog.listStagePresets(),
       ...this.userScenes
     };
   }
@@ -4969,7 +4834,7 @@ class ci {
     this.userScenes[e.id] = { ...e, isBuiltin: !1 };
   }
   deleteScene(e) {
-    return se[e] ? (console.warn(`[ST-BgLoader SceneManager] Cannot delete builtin scene "${e}"`), !1) : this.userScenes[e] ? (delete this.userScenes[e], !0) : !1;
+    return this.catalog.hasBuiltinScene(e) ? (console.warn(`[ST-BgLoader SceneManager] Cannot delete builtin scene "${e}"`), !1) : this.userScenes[e] ? (delete this.userScenes[e], !0) : !1;
   }
   applyScene(e) {
     const t = this.getScene(e);
@@ -4978,8 +4843,227 @@ class ci {
     }), !0) : (console.warn(`[ST-BgLoader SceneManager] Scene "${e}" not found.`), !1);
   }
 }
-const je = "settings:rev", Ke = "settings:data", di = 2e3, hi = 1e4;
-class ui {
+class pi {
+  providers = /* @__PURE__ */ new Map();
+  register(e) {
+    this.providers.set(e.id, e);
+  }
+  unregister(e) {
+    return this.providers.delete(e);
+  }
+  get(e) {
+    return this.providers.get(e);
+  }
+  has(e) {
+    return this.providers.has(e);
+  }
+  list() {
+    return Array.from(this.providers.keys());
+  }
+  listProviders() {
+    return Array.from(this.providers.values());
+  }
+}
+class fi {
+  constructor(e = new pi(), t = K, i = T, s = {}) {
+    this.layerRegistry = e, this.transitionRegistry = t, this.presetCatalog = i, this.hooks = s;
+  }
+  layers = /* @__PURE__ */ new Map();
+  transition = { id: "fade", durationMs: 400 };
+  visible = !0;
+  interactive = !1;
+  audioState;
+  visualizerState;
+  registerProvider(e) {
+    this.layerRegistry.register(e);
+  }
+  listProviders() {
+    return this.layerRegistry.list();
+  }
+  async mountLayer(e, t) {
+    const i = {
+      zIndex: 0,
+      visible: !0,
+      ...t
+    };
+    this.layers.set(e, i);
+    const s = this.layerRegistry.get(i.type);
+    s?.mount && await s.mount(e, i);
+  }
+  async updateLayer(e, t) {
+    const i = this.layers.get(e);
+    if (!i) {
+      t.type && await this.mountLayer(e, t);
+      return;
+    }
+    const s = {
+      ...i,
+      ...t,
+      filters: t.filters ? { ...i.filters, ...t.filters } : i.filters,
+      transform: t.transform ? { ...i.transform, ...t.transform } : i.transform,
+      params: t.params ? { ...i.params, ...t.params } : i.params
+    };
+    this.layers.set(e, s);
+    const a = this.layerRegistry.get(s.type);
+    a?.update ? await a.update(e, s) : a?.mount && await a.mount(e, s);
+  }
+  async unmountLayer(e) {
+    const t = this.layers.get(e);
+    if (!t) return !1;
+    this.layers.delete(e);
+    const i = this.layerRegistry.get(t.type);
+    return i?.unmount && await i.unmount(e), !0;
+  }
+  listLayers() {
+    const e = {};
+    for (const [t, i] of this.layers.entries())
+      e[t] = { ...i };
+    return e;
+  }
+  setVisible(e) {
+    this.visible = e, this.hooks.onVisibilityChange?.(e);
+  }
+  setInteractive(e) {
+    this.interactive = e, this.hooks.onInteractiveChange?.(e);
+  }
+  async applyState(e) {
+    if (e.transition?.id && (this.transition = { ...e.transition }, this.hooks.onTransitionChange?.(e.transition.id, e.transition.durationMs)), typeof e.visible == "boolean" && this.setVisible(e.visible), typeof e.interactive == "boolean" && this.setInteractive(e.interactive), e.layers && typeof e.layers == "object")
+      for (const [t, i] of Object.entries(e.layers))
+        this.layers.has(t) ? await this.updateLayer(t, i) : await this.mountLayer(t, i);
+    e.audio && (this.audioState = { ...this.audioState, ...e.audio }, await this.hooks.onAudioState?.(this.audioState)), e.visualizer && (this.visualizerState = { ...e.visualizer }, this.hooks.onVisualizerState?.(this.visualizerState));
+  }
+  exportState() {
+    return {
+      layers: this.listLayers(),
+      transition: { ...this.transition },
+      visible: this.visible,
+      interactive: this.interactive,
+      audio: this.audioState ? { ...this.audioState } : void 0,
+      visualizer: this.visualizerState ? { ...this.visualizerState } : void 0
+    };
+  }
+  async playEffect(e, t) {
+    const i = typeof e == "string" ? { type: e, ...this.presetCatalog.getEffectPreset(e)?.defaults ?? {}, ...t ?? {} } : { ...e, ...t ?? {} };
+    await this.updateLayer("fx", {
+      type: "fx",
+      zIndex: 2,
+      visible: i.type !== "off",
+      params: i
+    });
+  }
+}
+function ye(r) {
+  const e = {}, t = /([a-zA-Z0-9_-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s/>]+))/g;
+  let i;
+  for (; (i = t.exec(r)) !== null; ) {
+    const s = i[1], a = i[2] ?? i[3] ?? i[4] ?? "";
+    a === "true" ? e[s] = !0 : a === "false" ? e[s] = !1 : a !== "" && !Number.isNaN(Number(a)) ? e[s] = Number(a) : e[s] = a;
+  }
+  return e;
+}
+class mi {
+  constructor(e) {
+    this.api = e;
+  }
+  customEventHandler = null;
+  messageRenderedHandler = null;
+  slashRegistered = !1;
+  start() {
+    const e = window;
+    e.STBgLoader = this.api, this.customEventHandler || (this.customEventHandler = (i) => {
+      const s = i.detail;
+      !s || typeof s != "object" || this.dispatchPayload(s);
+    }, window.addEventListener("st-bgloader:trigger", this.customEventHandler));
+    const t = this.getHostContext();
+    t && (this.registerSlashCommands(t), this.bindMessageEvents(t));
+  }
+  stop() {
+    this.customEventHandler && (window.removeEventListener("st-bgloader:trigger", this.customEventHandler), this.customEventHandler = null);
+    const e = this.getHostContext(), t = e?.event_types?.CHARACTER_MESSAGE_RENDERED ?? "character_message_rendered";
+    e?.eventSource?.off && this.messageRenderedHandler && (e.eventSource.off(t, this.messageRenderedHandler), this.messageRenderedHandler = null);
+  }
+  async dispatchPayload(e) {
+    if (e.stage && typeof e.stage == "object") {
+      await this.api.applyStageState(e.stage);
+      return;
+    }
+    if (typeof e.fx == "string" || e.fx && typeof e.fx == "object") {
+      await this.api.playEffect(
+        e.fx,
+        typeof e.params == "object" && e.params ? e.params : void 0
+      );
+      return;
+    }
+    if (typeof e.scene == "string") {
+      this.api.applyScene(e.scene);
+      return;
+    }
+    typeof e.background == "string" && await this.api.setBackground(e.background), typeof e.bgm == "string" && await this.api.playBGM(e.bgm), typeof e.ambient == "string" && this.api.setAmbientSound(
+      e.ambient,
+      typeof e.volume == "number" ? e.volume : void 0
+    );
+  }
+  processMessageMarkup(e) {
+    if (!e || !e.includes("<bg-")) return;
+    const t = /<bg-fx\b([^>]*)\/?>/gi;
+    let i;
+    for (; (i = t.exec(e)) !== null; ) {
+      const n = ye(i[1] || ""), o = String(n.type ?? n.preset ?? n.id ?? "off");
+      this.api.playEffect(o, n);
+    }
+    const s = /<bg-audio\b([^>]*)\/?>/gi;
+    for (; (i = s.exec(e)) !== null; ) {
+      const n = ye(i[1] || "");
+      typeof n.bgm == "string" && this.api.playBGM(n.bgm), typeof n.ambient == "string" && this.api.setAmbientSound(
+        n.ambient,
+        typeof n.volume == "number" ? n.volume : void 0
+      ), typeof n.visualizer == "string" && this.api.setVisualizer(n.visualizer);
+    }
+    const a = /<bg-stage\b([^>]*)\/?>/gi;
+    for (; (i = a.exec(e)) !== null; ) {
+      const n = ye(i[1] || "");
+      typeof n.scene == "string" && this.api.applyScene(n.scene), typeof n.bg == "string" && this.api.setBackground(n.bg), typeof n.preset == "string" && this.api.applyPreset(n.preset), typeof n.fx == "string" && this.api.playEffect(n.fx, n);
+    }
+  }
+  getHostContext() {
+    const e = window.SillyTavern;
+    try {
+      return e?.getContext?.() ?? null;
+    } catch {
+      return null;
+    }
+  }
+  registerSlashCommands(e) {
+    if (this.slashRegistered) return;
+    const t = e.registerSlashCommand;
+    typeof t == "function" && (t("bg-fx", (i, s) => {
+      const a = (s || i.type || "off").trim();
+      return this.api.playEffect(a, i), "";
+    }, [], "触发或调整背景特效（预设名或参数）"), t("bg-audio", (i, s) => {
+      const a = (s || "").trim();
+      return i.ambient ? this.api.setAmbientSound(i.ambient, i.volume ? Number(i.volume) : void 0) : a && this.api.playBGM(a), "";
+    }, [], "控制背景音乐或环境音"), t("bg-stage", (i, s) => {
+      const a = (s || "").trim();
+      if (a.startsWith("{"))
+        try {
+          const n = JSON.parse(a);
+          return this.api.applyStageState(n), "";
+        } catch {
+        }
+      return (i.scene || a) && !this.api.applyScene(i.scene || a) && a && this.api.setBackground(a), "";
+    }, [], "应用舞台状态、场景或背景媒体"), this.slashRegistered = !0);
+  }
+  bindMessageEvents(e) {
+    if (!e.eventSource?.on || this.messageRenderedHandler) return;
+    const t = e.event_types?.CHARACTER_MESSAGE_RENDERED ?? "character_message_rendered";
+    this.messageRenderedHandler = (i) => {
+      const s = typeof i == "number" || typeof i == "string" ? document.querySelector(`.mes[mesid="${i}"] .mes_text`) : null, a = s?.innerHTML || s?.textContent || "";
+      a && this.processMessageMarkup(a);
+    }, e.eventSource.on(t, this.messageRenderedHandler);
+  }
+}
+const je = "settings:rev", We = "settings:data", yi = 2e3, bi = 1e4;
+class vi {
   constructor(e, t, i) {
     this.client = e, this.onRemoteSettings = t, this.hasServerDocument = i;
   }
@@ -5015,7 +5099,7 @@ class ui {
     } catch (t) {
       console.warn("[ST-BgLoader] Failed to read cloud settings mirror:", t);
     }
-    this.pollTimer = window.setInterval(() => void this.pollOnce(), hi);
+    this.pollTimer = window.setInterval(() => void this.pollOnce(), bi);
   }
   stop() {
     this.pollTimer !== null && window.clearInterval(this.pollTimer), this.pushTimer !== null && window.clearTimeout(this.pushTimer), this.pollTimer = null, this.pushTimer = null, this.running = !1;
@@ -5023,11 +5107,11 @@ class ui {
   schedulePush(e) {
     !this.running || this.applyingRemote || (this.pushTimer !== null && window.clearTimeout(this.pushTimer), this.pushTimer = window.setTimeout(() => {
       this.pushTimer = null, this.push(e);
-    }, di));
+    }, yi));
   }
   async push(e) {
     try {
-      const t = JSON.stringify(e), i = await gi(t);
+      const t = JSON.stringify(e), i = await _i(t);
       if (i === this.lastPushedFingerprint) return;
       const s = this.localRevision + 1, a = {
         revision: s,
@@ -5035,7 +5119,7 @@ class ui {
         updatedAt: Date.now(),
         settings: e
       };
-      await this.client.storage.kv.set(Ke, a), await this.client.storage.kv.set(je, s), this.localRevision = s, this.lastPushedFingerprint = i;
+      await this.client.storage.kv.set(We, a), await this.client.storage.kv.set(je, s), this.localRevision = s, this.lastPushedFingerprint = i;
     } catch (t) {
       console.warn("[ST-BgLoader] Failed to push settings to cloud mirror:", t);
     }
@@ -5063,27 +5147,27 @@ class ui {
       }
   }
   async readPayload() {
-    const e = await this.client.storage.kv.get(Ke);
+    const e = await this.client.storage.kv.get(We);
     if (!e || typeof e != "object") return null;
     const t = e;
     return typeof t.revision != "number" || !t.settings || typeof t.fingerprint != "string" ? null : t;
   }
 }
-async function gi(n) {
+async function _i(r) {
   try {
     if (crypto?.subtle) {
-      const t = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(n));
+      const t = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(r));
       return Array.from(new Uint8Array(t)).map((i) => i.toString(16).padStart(2, "0")).join("");
     }
   } catch {
   }
   let e = 5381;
-  for (let t = 0; t < n.length; t++)
-    e = (e << 5) + e + n.charCodeAt(t) | 0;
+  for (let t = 0; t < r.length; t++)
+    e = (e << 5) + e + r.charCodeAt(t) | 0;
   return "djb2:" + (e >>> 0).toString(16);
 }
-const Xe = "st-bg-loader-settings.json", pi = 1, fi = 800;
-class mi {
+const Ke = "st-bg-loader-settings.json", Si = 1, wi = 800;
+class Ei {
   saveTimer = null;
   pending = null;
   writing = !1;
@@ -5092,13 +5176,13 @@ class mi {
   onRemoteNewer = null;
   /** Returns the server document, or null when it is missing/unparsable (first run). */
   async load() {
-    const e = await pt(Xe);
+    const e = await ut(Ke);
     return !e || typeof e != "object" || !e.settings || typeof e.revision != "number" ? null : e;
   }
   scheduleSave(e, t) {
     this.pending = { settings: e, revision: t }, this.saveTimer !== null && window.clearTimeout(this.saveTimer), this.saveTimer = window.setTimeout(() => {
       this.saveTimer = null, this.flush();
-    }, fi);
+    }, wi);
   }
   /** Resolves once every scheduled write has been attempted (test hook). */
   async flush() {
@@ -5114,7 +5198,7 @@ class mi {
               this.onRemoteNewer?.(t);
               break;
             }
-            await ft(Xe, this.toDoc(e)), this.warnedAboutWriteFailure = !1;
+            await gt(Ke, this.toDoc(e)), this.warnedAboutWriteFailure = !1;
           } catch (t) {
             this.warnedAboutWriteFailure || (this.warnedAboutWriteFailure = !0, console.warn("[ST-BgLoader] Server settings write failed; localStorage stays the durable copy:", t));
             break;
@@ -5127,92 +5211,123 @@ class mi {
   }
   toDoc(e) {
     return {
-      version: pi,
+      version: Si,
       revision: e.revision,
       updatedTimestamp: Date.now(),
       settings: e.settings
     };
   }
 }
-const Qe = 3e4, yi = 2e3, bi = 5 * 60 * 1e3, vi = 2 * 60 * 1e3, _i = 15e3;
-class Ye extends Error {
+const Xe = 3e4, Mi = 2e3, Ti = 5 * 60 * 1e3, Ai = 2 * 60 * 1e3, ki = 15e3;
+class Qe extends Error {
   constructor() {
     super("Agent tool registration timed out"), this.name = "AgentRegisterTimeoutError";
   }
 }
-const wi = [
-  {
-    id: "stbg_set_background",
-    title: "设置背景媒体",
-    description: "Switch the chat background to a media library id, scene asset, or remote URL.",
-    inputSchema: {
-      type: "object",
-      properties: { target: { type: "string", description: "Media id, name, or URL" } },
-      required: ["target"]
-    }
-  },
-  {
-    id: "stbg_apply_scene",
-    title: "应用氛围场景",
-    description: "Apply a saved audiovisual scene snapshot (background, BGM, weather, filters).",
-    inputSchema: {
-      type: "object",
-      properties: { sceneId: { type: "string" } },
-      required: ["sceneId"]
-    }
-  },
-  {
-    id: "stbg_set_weather",
-    title: "设置天气粒子",
-    // Fourth copy of the weather vocabulary used to live here as a literal, which silently
-    // drifted whenever a weather type was added. Referencing the shared constant keeps the
-    // AI-facing tool schema in step with the runtime validator in PublicAPI.
-    description: `Set the atmospheric weather FX (${F.join(", ")}).`,
-    inputSchema: {
-      type: "object",
-      properties: {
-        type: { type: "string", enum: F },
-        density: { type: "string", enum: ["low", "medium", "high"] }
-      },
-      required: ["type"]
-    }
-  },
-  {
-    id: "stbg_play_bgm",
-    title: "播放背景音乐",
-    description: "Play a BGM track from a media library id or URL.",
-    inputSchema: {
-      type: "object",
-      properties: { url: { type: "string" } },
-      required: ["url"]
-    }
-  },
-  {
-    id: "stbg_apply_preset",
-    title: "应用滤镜预设",
-    description: "Apply a visual filter preset id (default, cinema_dark, cyberpunk, ...).",
-    inputSchema: {
-      type: "object",
-      properties: { presetId: { type: "string" } },
-      required: ["presetId"]
-    }
-  },
-  {
-    id: "stbg_set_filters",
-    title: "设置视觉滤镜",
-    description: "Set visual filter values directly (blur px, brightness %, opacity %, saturate %).",
-    inputSchema: {
-      type: "object",
-      properties: {
-        blur: { type: "number" },
-        brightness: { type: "number" },
-        opacity: { type: "number" },
-        saturate: { type: "number" }
+function xi() {
+  const r = T.listEffectIds(), e = T.listFilterPresets().map((s) => s.id), t = T.listAmbientPresets().map((s) => s.id), i = K.listIds();
+  return [
+    {
+      id: "stbg_set_background",
+      title: "设置背景媒体",
+      description: "Switch the stage background to a media library id, asset, or remote URL.",
+      inputSchema: {
+        type: "object",
+        properties: { target: { type: "string", description: "Media id, name, or URL" } },
+        required: ["target"]
+      }
+    },
+    {
+      id: "stbg_apply_stage",
+      title: "应用视听舞台状态",
+      description: `Apply a declarative stage state (layers, transition: ${i.join(", ")}, audio, visualizer).`,
+      inputSchema: {
+        type: "object",
+        properties: {
+          layers: { type: "object" },
+          transition: { type: "object" },
+          audio: { type: "object" },
+          visualizer: { type: "object" }
+        }
+      }
+    },
+    {
+      id: "stbg_play_effect",
+      title: "触发视觉特效",
+      description: `Play a visual effect preset (${r.join(", ")}) or custom parameters.`,
+      inputSchema: {
+        type: "object",
+        properties: {
+          type: { type: "string", description: `Effect preset id (${r.join(", ")}) or custom effect` },
+          density: { type: "string", enum: ["low", "medium", "high"] },
+          speed: { type: "number" },
+          opacity: { type: "number" },
+          wind: { type: "number" },
+          color: { type: "string" }
+        },
+        required: ["type"]
+      }
+    },
+    {
+      id: "stbg_apply_scene",
+      title: "应用视听场景",
+      description: "Apply a saved audiovisual stage scene.",
+      inputSchema: {
+        type: "object",
+        properties: { sceneId: { type: "string" } },
+        required: ["sceneId"]
+      }
+    },
+    {
+      id: "stbg_play_bgm",
+      title: "播放背景音乐",
+      description: "Play a BGM track from a media library id or URL.",
+      inputSchema: {
+        type: "object",
+        properties: { url: { type: "string" } },
+        required: ["url"]
+      }
+    },
+    {
+      id: "stbg_set_ambient",
+      title: "设置环境音效",
+      description: `Set procedural ambient audio (${t.join(", ")}).`,
+      inputSchema: {
+        type: "object",
+        properties: {
+          type: { type: "string" },
+          volume: { type: "number" }
+        },
+        required: ["type"]
+      }
+    },
+    {
+      id: "stbg_apply_preset",
+      title: "应用滤镜预设",
+      description: `Apply a visual filter preset id (${e.join(", ")}).`,
+      inputSchema: {
+        type: "object",
+        properties: { presetId: { type: "string" } },
+        required: ["presetId"]
+      }
+    },
+    {
+      id: "stbg_set_filters",
+      title: "设置视觉滤镜",
+      description: "Set visual filter values directly (blur px, brightness %, opacity %, saturate %).",
+      inputSchema: {
+        type: "object",
+        properties: {
+          blur: { type: "number" },
+          brightness: { type: "number" },
+          opacity: { type: "number" },
+          saturate: { type: "number" }
+        }
       }
     }
-  }
-];
-class Si {
+  ];
+}
+class Ci {
   constructor(e, t, i = () => {
   }) {
     this.client = e, this.host = t, this.reportState = i;
@@ -5226,11 +5341,10 @@ class Si {
   permissionBlockedUntil = 0;
   registerWaitUntil = 0;
   registerInFlight = !1;
-  /** Claim calls evaluate the same agent.browser permission — never claim before registration succeeded. */
   registrationOk = !1;
   warnedIssue = !1;
   start() {
-    this.running || (this.running = !0, this.permissionBlockedUntil = 0, this.registerWaitUntil = 0, this.register(), this.claimLoop(), this.registerTimer = window.setInterval(() => void this.register(), Qe));
+    this.running || (this.running = !0, this.permissionBlockedUntil = 0, this.registerWaitUntil = 0, this.register(), this.claimLoop(), this.registerTimer = window.setInterval(() => void this.register(), Xe));
   }
   stop() {
     this.running = !1, this.timer !== null && window.clearTimeout(this.timer), this.registerTimer !== null && window.clearInterval(this.registerTimer), this.timer = null, this.registerTimer = null, this.reportedState = null, this.registrationOk = !1;
@@ -5244,9 +5358,9 @@ class Si {
       try {
         const e = this.agentApi();
         if (!e) return;
-        await this.registerWithTimeout(e), this.permissionBlockedUntil = 0, this.registerWaitUntil = 0, this.registrationOk = !0, this.warnedIssue = !1, this.publishState("ok"), console.log("[ST-BgLoader] Agent ambient tools registered.");
+        await this.registerWithTimeout(e), this.permissionBlockedUntil = 0, this.registerWaitUntil = 0, this.registrationOk = !0, this.warnedIssue = !1, this.publishState("ok"), console.log("[ST-BgLoader] Agent stage tools registered.");
       } catch (e) {
-        this.registrationOk = !1, et(e) ? (this.permissionBlockedUntil = Date.now() + bi, this.publishState("blocked", e instanceof Error ? e.message : String(e)), this.warnOnce("Agent tool registration blocked by permission policy (retrying every 5 min — adjust in Authority Security Center if intended):", e)) : e instanceof Ye ? (this.registerWaitUntil = Date.now() + vi, this.publishState("pending", "等待 agent.browser 授权（若页面出现 Authority 权限弹窗请处理；稍后自动重试）"), this.warnOnce("Agent tool registration is waiting for permission (check the Authority prompt / Security Center):", e)) : console.warn("[ST-BgLoader] Agent tool registration failed (will retry):", e);
+        this.registrationOk = !1, Ze(e) ? (this.permissionBlockedUntil = Date.now() + Ti, this.publishState("blocked", e instanceof Error ? e.message : String(e)), this.warnOnce("Agent tool registration blocked by permission policy:", e)) : e instanceof Qe ? (this.registerWaitUntil = Date.now() + Ai, this.publishState("pending", "等待 agent.browser 授权"), this.warnOnce("Agent tool registration is waiting for permission:", e)) : console.warn("[ST-BgLoader] Agent tool registration failed (will retry):", e);
       } finally {
         this.registerInFlight = !1;
       }
@@ -5258,18 +5372,19 @@ class Si {
   async registerWithTimeout(e) {
     let t;
     const i = new Promise((s, a) => {
-      t = window.setTimeout(() => a(new Ye()), _i);
+      t = window.setTimeout(() => a(new Qe()), ki);
     });
     try {
+      const s = xi();
       return await Promise.race([
         e.registerTools({
-          browserInstanceId: V,
-          leaseDurationMs: Qe * 2,
-          tools: wi.map((s) => ({
-            id: s.id,
-            title: s.title,
-            description: s.description,
-            inputSchema: s.inputSchema,
+          browserInstanceId: H,
+          leaseDurationMs: Xe * 2,
+          tools: s.map((a) => ({
+            id: a.id,
+            title: a.title,
+            description: a.description,
+            inputSchema: a.inputSchema,
             riskLevel: "low",
             approvalPolicy: "never",
             mutatesWorkspace: !1
@@ -5287,29 +5402,29 @@ class Si {
   claimLoop() {
     this.running && (this.timer = window.setTimeout(() => {
       this.claimOnce().finally(() => this.claimLoop());
-    }, yi));
+    }, Mi));
   }
   async claimOnce() {
     const e = this.agentApi();
-    if (!(!e || !this.running) && this.registrationOk)
+    if (!(!e || !this.running || !this.registrationOk))
       try {
         this.pendingSubmit && (await this.reportResult(this.pendingSubmit.claimId, this.pendingSubmit.invocation, "completed", void 0), this.pendingSubmit = null);
-        const t = `stbg-claim-${Date.now()}-${this.claimSeq++}`, s = (await e.claim({ browserInstanceId: V, claimId: t })).invocation;
+        const t = `stbg-claim-${Date.now()}-${this.claimSeq++}`, s = (await e.claim({ browserInstanceId: H, claimId: t })).invocation;
         if (!s) return;
-        let a, r;
+        let a, n;
         try {
           a = await this.execute(s.toolId, s.arguments);
         } catch (o) {
-          r = o instanceof Error ? o.message : String(o);
+          n = o instanceof Error ? o.message : String(o);
         }
-        if (r) {
+        if (n) {
           await e.submitResult({
             runId: s.runId,
             callId: s.callId,
             claimId: t,
-            browserInstanceId: V,
+            browserInstanceId: H,
             status: "failed",
-            error: r
+            error: n
           });
           return;
         }
@@ -5318,7 +5433,7 @@ class Si {
             runId: s.runId,
             callId: s.callId,
             claimId: t,
-            browserInstanceId: V,
+            browserInstanceId: H,
             status: "completed",
             result: a
           });
@@ -5334,7 +5449,7 @@ class Si {
       runId: t.runId,
       callId: t.callId,
       claimId: e,
-      browserInstanceId: V,
+      browserInstanceId: H,
       status: i,
       error: s
     });
@@ -5344,12 +5459,16 @@ class Si {
     switch (e) {
       case "stbg_set_background":
         return await this.host.setBackground(String(i.target ?? "")), { ok: !0 };
+      case "stbg_apply_stage":
+        return await this.host.applyStageState(i), { ok: !0 };
+      case "stbg_play_effect":
+        return await this.host.playEffect(String(i.type ?? "off"), i), { ok: !0 };
       case "stbg_apply_scene":
         return { ok: this.host.applyScene(String(i.sceneId ?? "")) };
-      case "stbg_set_weather":
-        return this.host.setWeather(String(i.type ?? "off"), i.density ? String(i.density) : void 0), { ok: !0 };
       case "stbg_play_bgm":
         return await this.host.playBGM(String(i.url ?? "")), { ok: !0 };
+      case "stbg_set_ambient":
+        return this.host.setAmbientSound(String(i.type ?? "off"), typeof i.volume == "number" ? i.volume : void 0), { ok: !0 };
       case "stbg_apply_preset":
         return this.host.applyPreset(String(i.presetId ?? "default")), { ok: !0 };
       case "stbg_set_filters":
@@ -5364,12 +5483,12 @@ class Si {
     }
   }
 }
-const be = "st_bgloader_settings", Je = "st_bgloader_settings_rev";
-class Ei {
+const be = "st_bgloader_settings", Ye = "st_bgloader_settings_rev";
+class Ii {
   isInitialized = !1;
   settings = { ...ae };
   settingsRevision = 0;
-  serverSettings = new mi();
+  serverSettings = new Ei();
   cacheManager;
   audioEngine;
   mediaMount;
@@ -5381,12 +5500,12 @@ class Ei {
   atmosphereFX;
   audioVisualizer;
   parallaxController;
-  triggerManager;
   ambientSoundGenerator;
-  frostedGlassController;
   // Lazy: created in init() with real configuration. No speculative instance that init()
   // would replace.
   sceneManager = null;
+  stage;
+  instantTriggerBridge = null;
   authorityBridge = new ne();
   settingsSync = null;
   agentBridge = null;
@@ -5394,7 +5513,66 @@ class Ei {
   postMessageBridge = null;
   publicApi;
   constructor() {
-    this.cacheManager = new Tt(), this.audioEngine = new kt(), this.mediaMount = new Bt(this.audioEngine, (e) => this.mountOverlays(e)), this.atmosphereFX = new si(), this.audioVisualizer = new ai(), this.parallaxController = new ni(), this.triggerManager = new ri(), this.ambientSoundGenerator = new oi(), this.frostedGlassController = new li(), this.publicApi = new Zt(this);
+    this.cacheManager = new wt(), this.audioEngine = new Mt(), this.mediaMount = new Ct(this.audioEngine, (e) => this.mountOverlays(e)), this.atmosphereFX = new ci(), this.audioVisualizer = new di(), this.parallaxController = new hi(), this.ambientSoundGenerator = new ui(), this.stage = new fi(void 0, void 0, void 0, {
+      onVisibilityChange: (e) => this.publicApi.setBackgroundVisible(e),
+      onInteractiveChange: (e) => this.publicApi.setInteractive(e),
+      onTransitionChange: (e, t) => this.publicApi.setTransition(e, t),
+      onAudioState: async (e) => {
+        e.bgmUrl && await this.publicApi.playBGM(e.bgmUrl), e.ambient && this.publicApi.setAmbientSound(e.ambient.type, e.ambient.volume), typeof e.volume == "number" && this.publicApi.setVolume(e.volume), typeof e.muted == "boolean" && this.publicApi.setMuted(e.muted), typeof e.muffled == "boolean" && this.publicApi.setMuffled(e.muffled);
+      },
+      onVisualizerState: (e) => this.publicApi.setVisualizer({
+        mode: e.mode,
+        color: e.color ?? this.settings.visualizer.color,
+        sensitivity: e.sensitivity ?? this.settings.visualizer.sensitivity,
+        params: e.params
+      })
+    }), this.stage.registerProvider({
+      id: "media",
+      label: "背景媒体",
+      mount: async (e, t) => {
+        t.source && await this.publicApi.setBackground(t.source), t.filters && this.publicApi.setFilters(t.filters);
+      },
+      update: async (e, t) => {
+        t.source && await this.publicApi.setBackground(t.source), t.filters && this.publicApi.setFilters(t.filters);
+      },
+      unmount: () => this.publicApi.clearBackground()
+    }), this.stage.registerProvider({
+      id: "fx",
+      label: "视觉特效",
+      mount: (e, t) => {
+        const i = t.params ?? {}, s = typeof i.type == "string" ? i.type : "off";
+        this.publicApi.setEffect(s, i);
+      },
+      update: (e, t) => {
+        const i = t.params ?? {}, s = typeof i.type == "string" ? i.type : this.settings.effect.type;
+        this.publicApi.setEffect(s, i);
+      },
+      unmount: () => this.publicApi.setEffect("off")
+    }), this.stage.registerProvider({
+      id: "audio",
+      label: "音频与环境音",
+      mount: async (e, t) => {
+        t.source && await this.publicApi.playBGM(t.source);
+        const i = t.params ?? {};
+        typeof i.ambient == "string" && this.publicApi.setAmbientSound(i.ambient, typeof i.volume == "number" ? i.volume : void 0);
+      },
+      unmount: () => {
+        this.publicApi.stopBGM(), this.publicApi.setAmbientSound("off");
+      }
+    }), this.stage.registerProvider({
+      id: "visualizer",
+      label: "音画联动可视化",
+      mount: (e, t) => {
+        const i = t.params ?? {}, s = typeof i.mode == "string" ? i.mode : "off";
+        this.publicApi.setVisualizer({
+          mode: s,
+          color: typeof i.color == "string" ? i.color : this.settings.visualizer.color,
+          sensitivity: typeof i.sensitivity == "number" ? i.sensitivity : this.settings.visualizer.sensitivity,
+          params: i
+        });
+      },
+      unmount: () => this.publicApi.setVisualizer("off")
+    }), this.publicApi = new ni(this);
   }
   getCacheManager() {
     return this.cacheManager;
@@ -5420,17 +5598,14 @@ class Ei {
   getParallaxController() {
     return this.parallaxController;
   }
-  getTriggerManager() {
-    return this.triggerManager;
-  }
   getAmbientSoundGenerator() {
     return this.ambientSoundGenerator;
   }
-  getFrostedGlassController() {
-    return this.frostedGlassController;
-  }
   getSceneManager() {
     return this.sceneManager;
+  }
+  getStage() {
+    return this.stage;
   }
   getAuthorityBridge() {
     return this.authorityBridge;
@@ -5474,22 +5649,20 @@ class Ei {
     if (this.isInitialized) return;
     console.log("[ST-BgLoader] Initializing Rich Media Background Plugin..."), await this.reconcileSettings(), await this.cacheManager.init(this.authorityBridge), this.mediaMount.init(), this.mediaMount.applyFilters(this.settings.filters), this.mediaMount.setInteractive(this.settings.interactiveBackground), this.mediaMount.setVisible(this.settings.backgroundVisible), this.mediaMount.setTransition(this.settings.transitionEffect, this.settings.transitionDurationMs), this.mediaMount.setRenderErrorHandler((i) => {
       this.publicApi.emit("media-error", { type: i }), this.notifyMediaRenderErrorOnce();
-    }), this.mountOverlaysIfHostReady(), this.atmosphereFX.setWeather(this.settings.weather), this.audioVisualizer.setOptions(this.settings.visualizer), this.parallaxController.setOptions(this.settings.parallax), this.ambientSoundGenerator.setSound(this.settings.ambientSound), this.frostedGlassController.setOptions(this.settings.frostedChat), this.audioEngine.setUrlResolver((i) => this.cacheManager.getMediaBlobUrl(i)), this.audioEngine.setVolume(this.settings.volume), this.audioEngine.setMuted(this.settings.muted), this.audioEngine.setMuffled(this.settings.muffleBGM), this.audioEngine.setPlaybackMode(this.settings.playbackMode), this.audioEngine.onAnalyserReady = (i) => {
+    }), this.mountOverlaysIfHostReady(), this.atmosphereFX.setEffect(this.settings.effect), this.audioVisualizer.setOptions(this.settings.visualizer), this.parallaxController.setOptions(this.settings.parallax), this.ambientSoundGenerator.setSound(this.settings.ambientSound), this.audioEngine.setUrlResolver((i) => this.cacheManager.getMediaBlobUrl(i)), this.audioEngine.setVolume(this.settings.volume), this.audioEngine.setMuted(this.settings.muted), this.audioEngine.setMuffled(this.settings.muffleBGM), this.audioEngine.setPlaybackMode(this.settings.playbackMode), this.audioEngine.onAnalyserReady = (i) => {
       this.audioVisualizer.setAnalyser(i);
     };
     const t = (await this.cacheManager.listMedia()).filter((i) => i.type === "audio");
-    this.audioEngine.setPlaylist(t), this.miniPlayer = new jt(this.audioEngine), this.miniPlayer.render(this.settings.showMiniPlayer, this.settings.capsuleOnPlayOnly), this.audioEngine.addTrackListener((i) => {
+    this.audioEngine.setPlaylist(t), this.miniPlayer = new Zt(this.audioEngine), this.miniPlayer.render(this.settings.showMiniPlayer, this.settings.capsuleOnPlayOnly), this.audioEngine.addTrackListener((i) => {
       this.publicApi.emit("track-change", i);
     }), this.audioEngine.addPlayStateListener((i) => {
       this.publicApi.emit("play-state-change", i);
-    }), this.triggerManager.setRules(this.settings.triggerRules || []), this.triggerManager.setTriggerCallback(async (i, s) => {
-      console.log(`[ST-BgLoader] Executing trigger rule: "${s.name}"`), i.mediaIdOrUrl && await this.publicApi.setBackground(i.mediaIdOrUrl), i.bgmUrl && await this.publicApi.playBGM(i.bgmUrl), i.weather && this.publicApi.setWeather(i.weather), i.preset && this.publicApi.applyPreset(i.preset), i.filters && this.publicApi.setFilters(i.filters);
-    }), this.sceneManager = new ci(this.settings.scenes || {}, async (i) => {
+    }), this.sceneManager = new gi(this.settings.scenes || {}, async (i) => {
       if (i.mediaId) {
         const s = await this.cacheManager.getMedia(i.mediaId);
         s && await this.applyMedia(s);
       } else i.mediaUrl && await this.publicApi.setBackground(i.mediaUrl);
-      i.bgmUrl && await this.publicApi.playBGM(i.bgmUrl), i.presetId && this.publicApi.applyPreset(i.presetId), i.filters && this.publicApi.setFilters(i.filters), i.weather && this.publicApi.setWeather(i.weather), i.visualizer && this.publicApi.setVisualizer(i.visualizer), i.parallax && this.publicApi.setParallax(i.parallax.enabled, i.parallax.intensity), i.ambientSound && this.publicApi.setAmbientSound(i.ambientSound), typeof i.frostedChat == "boolean" && this.publicApi.setFrostedChat(i.frostedChat);
+      i.bgmUrl && await this.publicApi.playBGM(i.bgmUrl), i.presetId && this.publicApi.applyPreset(i.presetId), i.filters && this.publicApi.setFilters(i.filters), i.effect && this.publicApi.setEffect(i.effect), i.visualizer && this.publicApi.setVisualizer(i.visualizer), i.parallax && this.publicApi.setParallax(i.parallax.enabled, i.parallax.intensity), i.ambientSound && this.publicApi.setAmbientSound(i.ambientSound);
     }), this.topbarDrawer = new Ce(this.settings, this.cacheManager, {
       onSettingsChanged: (i) => {
         this.settings = i, this.saveSettings(), this.applySettingsToSubsystems(), this.enforceQuotaIfChanged();
@@ -5516,8 +5689,8 @@ class Ei {
       onPlaybackModeChanged: (i) => {
         this.audioEngine.setPlaybackMode(i);
       },
-      onWeatherChanged: (i) => {
-        this.atmosphereFX.setWeather(i), this.publicApi.emit("weather-change", i);
+      onEffectChanged: (i) => {
+        this.atmosphereFX.setEffect(i), this.publicApi.emit("effect-change", i);
       },
       onVisualizerChanged: (i) => {
         this.audioVisualizer.setOptions(i), this.publicApi.emit("visualizer-change", i);
@@ -5533,9 +5706,6 @@ class Ei {
       },
       onAmbientSoundChanged: (i) => {
         this.ambientSoundGenerator.setSound(i);
-      },
-      onFrostedChatChanged: (i) => {
-        this.frostedGlassController.setOptions(i);
       },
       onSceneApplied: (i) => {
         this.publicApi.applyScene(i);
@@ -5561,15 +5731,15 @@ class Ei {
         }
         await this.applyMedia(i);
       }
-    }, this.authorityBridge), this.settings.enabled !== !1 && this.topbarDrawer.mount(), this.settingsDrawer = new Vt(this.settings, {
+    }, this.authorityBridge), this.settings.enabled !== !1 && this.topbarDrawer.mount(), this.settingsDrawer = new qt(this.settings, {
       onMasterToggle: (i) => {
         this.setMasterEnabled(i);
       },
       onSettingsChanged: (i) => {
         this.settings = i, this.saveSettings();
       }
-    }), this.settingsDrawer.render(), this.nativeController = new Wt(async (i, s) => {
-      const a = R(i), r = {
+    }), this.settingsDrawer.render(), this.nativeController = new Jt(async (i, s) => {
+      const a = O(i), n = {
         id: "native_" + i,
         name: i,
         type: s,
@@ -5581,13 +5751,13 @@ class Ei {
         addedTimestamp: Date.now(),
         lastUsedTimestamp: Date.now()
       };
-      await this.applyMedia(r);
+      await this.applyMedia(n);
     }), this.nativeController.start(this.settings.nativeTakeover), document.addEventListener("visibilitychange", () => {
       const i = document.hidden;
       this.audioEngine.handleVisibilityChange(i, this.settings.pauseOnBlur), this.atmosphereFX.handleVisibilityChange(i), this.audioVisualizer.handleVisibilityChange(i);
     }), window.addEventListener("pagehide", () => this.flushPendingPersist()), this.authorityBridge.onCapabilitiesChanged(() => this.topbarDrawer?.updateCloudPanel()), this.serverSettings.onRemoteNewer = () => void this.reconcileRemoteConflict(), await this.startSettingsSync(), this.syncAgentTools();
     try {
-      this.postMessageBridge = new ii(this.publicApi), this.postMessageBridge.start(), this.publicApi.setEventBroadcaster((i, s) => this.postMessageBridge?.broadcastEvent(i, s));
+      this.postMessageBridge = new li(this.publicApi), this.postMessageBridge.start(), this.publicApi.setEventBroadcaster((i, s) => this.postMessageBridge?.broadcastEvent(i, s)), this.instantTriggerBridge = new mi(this.publicApi), this.instantTriggerBridge.start();
     } catch (i) {
       console.warn("[ST-BgLoader] PostMessageBridge unavailable:", i);
     }
@@ -5631,7 +5801,7 @@ class Ei {
   applySettingsToSubsystems() {
     this.settings.enabled !== this.appliedEnabled && (this.appliedEnabled = this.settings.enabled, this.applyMasterEnabled(this.settings.enabled)), this.mediaMount.applyFilters(this.settings.filters), this.mediaMount.setInteractive(this.settings.interactiveBackground), this.mediaMount.setVisible(this.settings.backgroundVisible), this.mediaMount.setTransition(this.settings.transitionEffect, this.settings.transitionDurationMs), this.audioEngine.setVolume(this.settings.volume), this.audioEngine.setMuted(this.settings.muted), this.audioEngine.setMuffled(this.settings.muffleBGM), this.audioEngine.setPlaybackMode(this.settings.playbackMode);
     const e = this.settings.bgmAutoAdvance;
-    this.audioEngine.setAutoAdvance(e.enabled, e.intervalSec, e.fadeMs), this.atmosphereFX.setWeather(this.settings.weather), this.audioVisualizer.setOptions(this.settings.visualizer), this.parallaxController.setOptions(this.settings.parallax), this.ambientSoundGenerator.setSound(this.settings.ambientSound), this.frostedGlassController.setOptions(this.settings.frostedChat), this.triggerManager.setRules(this.settings.triggerRules || []), this.sceneManager?.setUserScenes(this.settings.scenes || {}), this.nativeController?.setLevel(this.settings.nativeTakeover), this.syncAgentTools();
+    this.audioEngine.setAutoAdvance(e.enabled, e.intervalSec, e.fadeMs), this.atmosphereFX.setEffect(this.settings.effect), this.audioVisualizer.setOptions(this.settings.visualizer), this.parallaxController.setOptions(this.settings.parallax), this.ambientSoundGenerator.setSound(this.settings.ambientSound), this.sceneManager?.setUserScenes(this.settings.scenes || {}), this.nativeController?.setLevel(this.settings.nativeTakeover), this.syncAgentTools();
   }
   /**
    * Shows/hides the background layer. MediaMount owns the applied state (finding A1) while
@@ -5683,7 +5853,7 @@ class Ei {
   /** Opt-in Agent Runtime ambient tools (AI director mode); requires the cloud backend. */
   syncAgentTools() {
     const e = this.authorityBridge.getClient(), t = this.settings.agentToolsEnabled && !!e;
-    t && !this.agentBridge && e ? (this.agentBridge = new Si(e, this.buildAgentHost(), (i, s) => {
+    t && !this.agentBridge && e ? (this.agentBridge = new Ci(e, this.buildAgentHost(), (i, s) => {
       this.authorityBridge.reportAgentToolsState(i, s);
     }), this.agentBridge.start(), console.log("[ST-BgLoader] Agent ambient tools enabled.")) : !t && this.agentBridge && (this.agentBridge.stop(), this.agentBridge = null, console.log("[ST-BgLoader] Agent ambient tools disabled."));
   }
@@ -5691,15 +5861,12 @@ class Ei {
     return {
       setBackground: (e) => this.publicApi.setBackground(e),
       playBGM: (e) => this.publicApi.playBGM(e),
-      setWeather: (e, t) => {
-        this.publicApi.setWeather(
-          e,
-          t ? { density: t } : void 0
-        );
-      },
+      playEffect: (e, t) => this.publicApi.playEffect(e, t),
+      applyStageState: (e) => this.publicApi.applyStageState(e),
       applyPreset: (e) => this.publicApi.applyPreset(e),
       setFilters: (e) => this.publicApi.setFilters(e),
-      applyScene: (e) => this.publicApi.applyScene(e)
+      applyScene: (e) => this.publicApi.applyScene(e),
+      setAmbientSound: (e, t) => this.publicApi.setAmbientSound(e, t)
     };
   }
   /**
@@ -5712,7 +5879,7 @@ class Ei {
   }
   async startSettingsSync() {
     const e = this.authorityBridge.getClient();
-    e && (this.settingsSync = new ui(e, (t) => {
+    e && (this.settingsSync = new vi(e, (t) => {
       this.settings = t;
       try {
         localStorage.setItem(be, JSON.stringify(this.settings));
@@ -5747,7 +5914,7 @@ class Ei {
   }
   hookSillyTavernEvents() {
     const e = window;
-    e.eventSource && (this.triggerManager.bindSillyTavernEvents(e.eventSource, e.event_types), e.event_types && e.event_types.CHAT_CHANGED && e.eventSource.on(e.event_types.CHAT_CHANGED, async () => {
+    e.eventSource && e.event_types && e.event_types.CHAT_CHANGED && e.eventSource.on(e.event_types.CHAT_CHANGED, async () => {
       try {
         if (this.settings.activeMediaId) {
           const t = await this.cacheManager.getMedia(this.settings.activeMediaId);
@@ -5756,12 +5923,12 @@ class Ei {
       } catch (t) {
         console.error("[ST-BgLoader] Failed to restore background on chat change:", t);
       }
-    }));
+    });
   }
   loadSettings() {
     try {
       const e = localStorage.getItem(be);
-      e && (this.settings = j(JSON.parse(e))), this.settingsRevision = parseInt(localStorage.getItem(Je) || "0", 10) || 0;
+      e && (this.settings = W(JSON.parse(e))), this.settingsRevision = parseInt(localStorage.getItem(Ye) || "0", 10) || 0;
     } catch (e) {
       console.error("[ST-BgLoader] Failed to parse saved settings:", e), this.settings = { ...ae }, this.settingsRevision = 0;
     }
@@ -5775,7 +5942,7 @@ class Ei {
     this.loadSettings();
     try {
       const e = await this.serverSettings.load();
-      e && e.revision >= this.settingsRevision ? (this.settings = j(e.settings), this.settingsRevision = e.revision, this.persistLocalSettings()) : this.settingsRevision > 0 && this.serverSettings.scheduleSave(this.settings, this.settingsRevision);
+      e && e.revision >= this.settingsRevision ? (this.settings = W(e.settings), this.settingsRevision = e.revision, this.persistLocalSettings()) : this.settingsRevision > 0 && this.serverSettings.scheduleSave(this.settings, this.settingsRevision);
     } catch (e) {
       console.warn("[ST-BgLoader] Server settings unavailable, using local settings:", e);
     }
@@ -5798,7 +5965,7 @@ class Ei {
   }
   persistLocalSettingsNow() {
     try {
-      localStorage.setItem(be, JSON.stringify(this.settings)), localStorage.setItem(Je, String(this.settingsRevision));
+      localStorage.setItem(be, JSON.stringify(this.settings)), localStorage.setItem(Ye, String(this.settingsRevision));
     } catch (e) {
       console.error("[ST-BgLoader] Failed to save settings:", e);
     }
@@ -5807,24 +5974,24 @@ class Ei {
     this.settingsRevision += 1, this.persistLocalSettings(), this.serverSettings.scheduleSave(this.settings, this.settingsRevision), this.settingsSync?.schedulePush(this.settings);
   }
 }
-const he = new Ei(), Ze = () => he.init().catch((n) => console.error("[ST-BgLoader] Initialization failed:", n));
-document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", Ze) : Ze();
+const he = new Ii(), Je = () => he.init().catch((r) => console.error("[ST-BgLoader] Initialization failed:", r));
+document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", Je) : Je();
 window.STBgLoader = he;
 window.stBgLoader = he.getAPI();
 try {
-  const n = globalThis, e = Object.freeze({
+  const r = globalThis, e = Object.freeze({
     version: "1.0.0",
     provider: "ST-BgLoader",
     getAPI: () => he.getAPI()
-  }), t = n.__HOST_BRIDGE__?.capabilityBus || n.__TAVERN_CAPABILITIES__;
+  }), t = r.__HOST_BRIDGE__?.capabilityBus || r.__TAVERN_CAPABILITIES__;
   if (t && typeof t.register == "function")
     t.register("media.background@1", e, { version: "1.0.0", provider: "ST-BgLoader" });
   else {
-    const i = n.__TAVERN_CAPABILITIES_MAP__ || /* @__PURE__ */ new Map();
-    i.set("media.background@1", e), n.__TAVERN_CAPABILITIES_MAP__ = i;
+    const i = r.__TAVERN_CAPABILITIES_MAP__ || /* @__PURE__ */ new Map();
+    i.set("media.background@1", e), r.__TAVERN_CAPABILITIES_MAP__ = i;
   }
 } catch {
 }
 export {
-  Ei as STBgLoaderExtension
+  Ii as STBgLoaderExtension
 };
